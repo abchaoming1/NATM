@@ -171,13 +171,14 @@
         workbookUrl: "https://docs.google.com/spreadsheets/d/" + WORKBOOK_ID + "/edit?gid=1543835087#gid=1543835087",
         focusYears: [2024, 2025, 2026],
         startYear: 2024,
-        structureStartMonth: "2025-09",
+        structureStartMonth: "2026-01",
+        legacyMixStart: "2025-09",
         adjustmentLabel: "未归属调整",
         channels: [
-            { key: "nfm", label: "NFM", sheet: "NFM  Sales Data", accent: "#0f766e" },
-            { key: "rcw", label: "RCW", sheet: "RCW Sales Data", accent: "#b45309" },
-            { key: "abt", label: "Abt", sheet: "Abt Sales Data", accent: "#1d4ed8" },
-            { key: "bsm", label: "BSM", sheet: "BSM Sales Data", accent: "#b42318" }
+            { key: "nfm", label: "NFM", gid: 275506097, accent: "#0f766e" },
+            { key: "rcw", label: "RCW", gid: 1543835087, accent: "#b45309" },
+            { key: "abt", label: "Abt", gid: 1561841345, accent: "#1d4ed8" },
+            { key: "bsm", label: "BSM", gid: 828676550, accent: "#b42318" }
         ],
         channelProfiles: {
             nfm: {
@@ -188,9 +189,6 @@
                 shipPrice2025: "DFI后为 0.6*0.98*0.95",
                 shipPrice2026: "更正后 0.6*(1-0.05-0.02)",
                 setup: "沿用当前流程，无额外新品 setup 备注",
-                popSize: "120cm",
-                popFormatLabel: "120cm",
-                popSkus: ["E310", "T920", "S803", "S710", "S820", "S821"],
                 popVisualSrc: "assets/natm-120cm-pop-example.jpg",
                 popVisualAlt: "NFM 120cm POP reference",
                 popVisualNote: "NFM 当前 POP 以这类 120cm 一体式陈列为主",
@@ -211,9 +209,6 @@
                 shipPrice2025: "0.6",
                 shipPrice2026: "0.6",
                 setup: "联系 rep 及 buyer",
-                popSize: "单独 standard POP，5*30cm",
-                popFormatLabel: "单独 standard POP，5*30cm",
-                popSkus: ["S820", "S821", "T920", "E310", "S710"],
                 storeSummary: "10家零售门店",
                 storeRegions: [
                     "UT: Draper / Layton / Orem / Salt Lake City",
@@ -237,9 +232,6 @@
                 shipPrice2025: "0.6",
                 shipPrice2026: "0.6",
                 setup: "给 buyer 发送 Roadmap 即可",
-                popSize: "暂无",
-                popFormatLabel: "暂无",
-                popSkus: [],
                 storeSummary: "1家单店 Showroom",
                 storeRegions: [
                     "IL: Glenview (Chicago 北郊)"
@@ -253,9 +245,6 @@
                 shipPrice2025: "0.6",
                 shipPrice2026: "0.6",
                 setup: "给 buyer 发送 Roadmap 即可",
-                popSize: "120cm",
-                popFormatLabel: "120cm",
-                popSkus: ["E310", "T920", "S803", "S710", "S820", "S821", "OpenComm2"],
                 popVisualSrc: "assets/natm-120cm-pop-example.jpg",
                 popVisualAlt: "BSM 120cm POP reference",
                 popVisualNote: "BSM 当前 POP 以这类 120cm 一体式陈列为主",
@@ -266,26 +255,6 @@
                 ],
                 storeNote: "含 Lauderhill 的 Outlet Center"
             }
-        },
-        popNextStepPlan: {
-            effectiveDate: "6/4",
-            replacements: [
-                { channelKey: "nfm", currentSku: "E310", nextSku: "E320（OpenDots 2）" },
-                { channelKey: "rcw", currentSku: "E310", nextSku: "E320（OpenDots 2）" },
-                { channelKey: "bsm", currentSku: "E310", nextSku: "E320（OpenDots 2）" },
-                { channelKey: "nfm", currentSku: "T920", nextSku: "T921" },
-                { channelKey: "rcw", currentSku: "T920", nextSku: "T921" },
-                { channelKey: "bsm", currentSku: "T920", nextSku: "T921" }
-            ],
-            targetCombos: [
-                { channelKey: "nfm", skus: ["E320", "T921", "S803", "S710", "S820", "S821"] },
-                { channelKey: "rcw", skus: ["S820", "S821", "T921", "E320", "S710"] },
-                { channelKey: "bsm", skus: ["E320", "T921", "S803", "S710", "S820", "S821", "OpenComm2"] }
-            ],
-            augustReplacements: [
-                { channelKey: "nfm", currentSku: "S803", nextSku: "NCE（OpenRun 2）" },
-                { channelKey: "bsm", currentSku: "S803", nextSku: "NCE（OpenRun 2）" }
-            ]
         },
         businessPlaceholders: {
             topActions: [
@@ -355,122 +324,8 @@
                         }
                     ]
                 }
-            ],
-            launchPlan: {
-                kicker: "产品结构",
-                title: "产品结构上市更新计划",
-                description: "整理耳夹线与骨导线的上市节奏、价格方案和 GTM 争取时间点，方便和渠道 POP / 送样节奏一起看。",
-                badge: "Roadmap",
-                rows: [
-                    {
-                        title: "耳夹线",
-                        text: "6月发布 OpenDots 2（代号 being），定价预计 $199，OpenDots 同步退市。",
-                        meta: "8月上旬计划发布 OpenDots Air（代号 looking），定价预计 $129；GTM 正在争取 6 月和 OpenDots 2 一起上市。"
-                    },
-                    {
-                        title: "骨导线",
-                        text: "8月下旬计划发布 OpenRun 2（代号 NCE），GTM 正在争取提前到 6 月发布。",
-                        meta: "当前优先口径采用方案 B：OpenRun 降价到 $99，OpenRun 2 定价为 $129。"
-                    }
-                ]
-            },
-            samplePopRequestPlan: {
-                kicker: "NATM整体",
-                title: "样品样机提需计划",
-                description: "把 NATM 四个渠道新品样机、大货提需、抵达时间和送样时间放在同一个表格里管理。",
-                badge: "Samples",
-                wide: true,
-                rows: [
-                    {
-                        title: "样品提需总盘",
-                        metrics: [
-                            { label: "OpenFit Air 2", value: "已提需" },
-                            { label: "OpenDots 2", value: "Kevin保管" },
-                            { label: "OpenRun Air 2", value: "已提需（小型CE店）" }
-                        ],
-                        text: "OpenFit Air 2 已完成提需；OpenRun Air 2 也已完成提需，并归类在小型 CE 店；OpenDots 2 已有样品，当前由 Kevin 保管，等待后续交接。",
-                        meta: "动作：确认样品到手时间、保管人、预计送样对象和 buyer 沟通时间。"
-                    },
-                    {
-                        title: "6/4 POP切换提需",
-                        metrics: [
-                            { label: "涉及渠道", value: "NFM / RCW / BSM" },
-                            { label: "耳夹线", value: "E310 -> E320" },
-                            { label: "OpenFit", value: "T920 -> T921" }
-                        ],
-                        text: "围绕 6/4 的 E320（OpenDots 2）和 T921 切换，提前确认 POP 物料、图片、SKU 展示位、渠道尺寸和到店节奏。",
-                        meta: "动作：先锁定需求清单，再跟进制作、发货、到店与门店执行照片。"
-                    },
-                    {
-                        title: "八月底 POP / 新品预提需",
-                        metrics: [
-                            { label: "NFM", value: "S803 -> NCE" },
-                            { label: "BSM", value: "S803 -> NCE" },
-                            { label: "OpenDots Air", value: "待排期" }
-                        ],
-                        text: "NFM 和 BSM 计划将 S803 替换为 NCE（OpenRun 2），同时预留 OpenDots Air 若提前上市时的样品和 POP 提需窗口。",
-                        meta: "动作：等 GTM 时间确认后，倒推样品、POP、setup、buyer preview 的截止日期。"
-                    },
-                    {
-                        title: "RCW POP专项",
-                        metrics: [
-                            { label: "T010 POP", value: "10个已下单" },
-                            { label: "到店时间", value: "4月底" },
-                            { label: "升级方向", value: "90cm整合POP" }
-                        ],
-                        text: "RCW 已下单 10 个 T010 单独 POP，预计 4 月底到店；后续继续争取把当前 4 台分散 POP 整合为 1 台 90cm POP。",
-                        meta: "动作：到店后收集门店照片，并把效果反馈用于 90cm POP 升级提案。"
-                    }
-                ],
-                footnote: "后续建议每次新增样品或 POP 需求时，同步补上 owner、截止日期、当前状态和下一步动作。"
-            },
-            costMargin: {
-                kicker: "产品结构",
-                title: "产品结构及成本及毛利率",
-                description: "后续补充各渠道主推型号的成本、出货价、毛利率和结构变化。",
-                body: "暂时空着"
-            },
-            sampling: {
-                kicker: "渠道推进",
-                title: "样品提需及渠道送样情况",
-                description: "同步记录四个渠道新品的提需、是否已和 buyer 对接，以及当前仍缺失的送样动作。",
-                badge: "Samples",
-                rows: [
-                    {
-                        title: "当前送样情况",
-                        text: "目前四个渠道均未有 OpenDots 2、OpenFit Pro、OpenFit Air 2 和 OpenRun Air 2 的送样情况。"
-                    },
-                    {
-                        title: "当前样品提需",
-                        text: "OpenFit Air 2 已完成提需；OpenRun Air 2 已完成提需并归类在小型 CE 店；目前暂未和 buyer 产生联系，也尚未推进送样。OpenDots 2 也已有样品，当前由 Kevin 保管，等他回来后再给他。"
-                    },
-                    {
-                        title: "下一步动作",
-                        text: "OpenFit Air 2 和 OpenRun Air 2 的提需缺口已补齐；后续需要继续推进 buyer 沟通，并明确 OpenFit Air 2、OpenRun Air 2、OpenDots 2 的下一步送样动作。"
-                    }
-                ]
-            }
+            ]
         },
-        channelNotes: [
-            {
-                kicker: "渠道洞察",
-                title: "渠道特点及用户画像",
-                description: "沉淀四个渠道的价格带、门店特征、典型消费者和购买场景。",
-                body: "暂时空着"
-            },
-            {
-                kicker: "增长方向",
-                title: "核心机会",
-                description: "补充 2026 年渠道扩张、POP 更新、重点机型切换和增量机会。",
-                body: "暂时空着"
-            },
-            {
-                kicker: "年度管理",
-                title: "今年目标",
-                description: "后续放年度销售目标、重点项目节点和阶段性里程碑。",
-                body: "暂时空着"
-            }
-        ],
         growthGoalText: "目标同比增长 30%~40% 及以上，底线 30%，标准 40%，挑战 50%+。",
         channelTargets: {
             nfm: { qty: 4000, sales: 400000 },
@@ -522,39 +377,7 @@
                 nextStepBody: "既然已和 buyer 对齐提高下单密度，后续每个月末都检查是否下单，必要时邮件提醒，并同步跟进 E320 / T921 / NCE 切换。BSM 当前最需要解决的不是单次猛补，而是把随机补货慢慢拉回到更可管理的月度节奏。"
             }
         },
-        promoCalendar: [
-            { month: "6月", note: "POP 更新切换，跟踪 E320 / T921 替换后的首轮 sell-through" },
-            { month: "7月", note: "渠道对齐与跟进，复盘 POP 执行、补货和门店反馈" },
-            { month: "8月", note: "关注 NFM POP 快闪店机会，以及 OpenDots Air / OpenRun 2 的上市与 POP 更新窗口" },
-            { month: "9月+", note: "结合节庆和下半年促销节奏，继续补充重点活动节点" }
-        ],
         promoCalendars: mergePromoCalendars(PROMO_CALENDARS, PROMO_CALENDAR_UPDATES),
-        executionModules: [
-            {
-                kicker: "执行节奏",
-                title: "促销日历",
-                description: "后续整理 NATM 渠道重点促销档期、节点安排和资源节奏。",
-                body: "暂时空着"
-            },
-            {
-                kicker: "营销推进",
-                title: "营销事件时间线",
-                description: "后续沉淀营销事件、门店动作、活动上线和复盘时间线。",
-                body: "暂时空着"
-            },
-            {
-                kicker: "项目管理",
-                title: "当前进度",
-                description: "后续更新各项重点事项的状态、负责人和下一步动作。",
-                body: "暂时空着"
-            },
-            {
-                kicker: "协同记录",
-                title: "会议历史",
-                description: "后续补充渠道会议纪要、关键决议和待跟进事项。",
-                body: "暂时空着"
-            }
-        ],
         colors: {
             qty: "#0f766e",
             sales: "#1d4ed8",
@@ -567,15 +390,21 @@
 
     const state = {
         dashboards: {},
-        activeChannelKey: "nfm",
+        sources: {},
+        latest: {},
+        failed: [],
+        cutoff: "",
+        productsOnly: false,
+        activeChannelKey: "all",
+        summaryMode: "target",
         selectedMetric: "qty",
         compareMetric: "sales",
         selectedPromoMonth: "all",
-        selectedPromoChannel: "all",
         selectedSkuByChannel: {},
         selectedSkuTrendByChannel: {},
         skuTrendView: "share",
         expandedMixBases: {},
+        includePriorMix: false,
         actionBoard: null,
         requestPlan: null,
         popPlan: null,
@@ -623,10 +452,6 @@
     ];
 
     const els = {
-        eyebrow: document.querySelector(".eyebrow"),
-        heroTitle: document.querySelector(".hero h1"),
-        heroCopy: document.querySelector(".hero-copy"),
-        footer: document.querySelector(".footer"),
         sidebarChannelSwitch: document.getElementById("sidebarChannelSwitch"),
         businessOverviewGrid: document.getElementById("businessOverviewGrid"),
         fullProductMixPanel: document.getElementById("fullProductMixPanel"),
@@ -669,14 +494,9 @@
         popPlanChannelInput: document.getElementById("popPlanChannelInput"),
         popPlanFormatInput: document.getElementById("popPlanFormatInput"),
         popPlanProductsInput: document.getElementById("popPlanProductsInput"),
-        channelOverviewGrid: document.getElementById("channelOverviewGrid"),
         channelStrategyGrid: document.getElementById("channelStrategyGrid"),
-        natmSummaryGrid: document.getElementById("natmSummaryGrid"),
-        channelSummaryBody: document.querySelector("#channelSummaryTable tbody"),
-        channelTabs: document.getElementById("channelTabs"),
         kpiGrid: document.getElementById("kpiGrid"),
         insightPanel: document.getElementById("insightPanel"),
-        yearSummaryGrid: document.getElementById("yearSummaryGrid"),
         executionGrid: document.getElementById("executionGrid"),
         promoCalendarPanel: document.getElementById("promoCalendarPanel"),
         monthlySummaryBody: document.querySelector("#monthlySummaryTable tbody"),
@@ -695,16 +515,182 @@
         skuSelect: document.getElementById("skuSelect"),
         skuMetricSelect: document.getElementById("skuMetricSelect"),
         skuDetailBody: document.querySelector("#skuDetailTable tbody"),
-        skuSummaryBody: document.querySelector("#skuSummaryTable tbody"),
         refreshBtn: document.getElementById("refreshBtn"),
         statusBadge: document.getElementById("statusBadge"),
         lastUpdated: document.getElementById("lastUpdated"),
-        dataRangeLabel: document.getElementById("dataRangeLabel")
     };
 
-    function csvUrlForSheet(sheetName, cacheKey) {
-        const key = cacheKey || Date.now();
-        return "https://docs.google.com/spreadsheets/d/" + CONFIG.workbookId + "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(sheetName) + "&_=" + encodeURIComponent(String(key));
+    const totalChannel = { key: "all", label: "NATM", accent: "#087e73" };
+    const byId = id => document.getElementById(id);
+
+    function csvUrlForSheet(sheetId, cacheKey) {
+        // The visualization endpoint filters hidden rows and may infer extra header rows.
+        return "https://docs.google.com/spreadsheets/d/" + CONFIG.workbookId +
+            "/export?format=csv&gid=" + sheetId + "&range=A:F&_=" + cacheKey;
+    }
+
+    function periodText(month) {
+        return month === 1 ? "2026 年 1 月" : "2026 年 1 至 " + month + " 月";
+    }
+
+    function percentage(ratio) {
+        return Number.isFinite(ratio) ? (ratio * 100).toFixed(1) + "%" : "—";
+    }
+
+    function metricValue(metric, value, digits) {
+        if (!Number.isFinite(value)) return "—";
+        return metric === "sales" ? formatCurrency(value, digits) : formatNumber(value, digits);
+    }
+
+    function getTarget(key) {
+        if (key !== "all") return CONFIG.channelTargets[key];
+        return CONFIG.channels.reduce((sum, channel) => {
+            const target = CONFIG.channelTargets[channel.key];
+            return { qty: sum.qty + target.qty, sales: sum.sales + target.sales };
+        }, { qty: 0, sales: 0 });
+    }
+
+    function getChannelConfig(key) {
+        return CONFIG.channels.find(channel => channel.key === key) || totalChannel;
+    }
+
+    function visibleChannels() {
+        return CONFIG.channels.filter(channel => state.activeChannelKey === "all" || channel.key === state.activeChannelKey);
+    }
+
+    function currentProfile(key) {
+        const profile = CONFIG.channelProfiles[key];
+        const combos = ensurePopPlan().currentCombos.filter(row => row.channel.trim().toLowerCase() === key);
+        const products = combos.flatMap(row => row.products.split(/[,，、;；\s/]+/)).filter(Boolean)
+            .map(sku => isBaseProductSku(sku) ? sku.toUpperCase() : sku);
+        return {
+            ...profile,
+            popSkus: Array.from(new Set(products)),
+            popFormatLabel: combos.map(row => row.popFormat).filter(Boolean).join(" / ") || "暂无 POP 记录"
+        };
+    }
+
+    function parseChannelCsv(csv, channel) {
+        const parsed = Papa.parse(csv, {
+            header: true, delimiter: ",", skipEmptyLines: "greedy",
+            transformHeader: header => header.trim()
+        });
+        const fields = parsed.meta.fields || [];
+        const valid = [["Year"], ["Month"], ["SKU", "Specific SKU"], ["Total Quantity Sold", "Qty"], ["Total Sales", "Sales"]]
+            .every(options => options.some(field => fields.includes(field)));
+        if (!valid || parsed.errors.length) throw new Error(channel.label + " 销售表格式异常");
+        const records = parsed.data.map(normalizeRecord).filter(Boolean);
+        if (!records.some(record => record.year === 2026)) throw new Error(channel.label + " 缺少 2026 数据");
+        return records;
+    }
+
+    async function fetchRecords(channel, cacheKey) {
+        const response = await fetch(csvUrlForSheet(channel.gid, cacheKey), {
+            cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(30000)
+        });
+        if (!response.ok) throw new Error(channel.label + " HTTP " + response.status);
+        return parseChannelCsv(await response.text(), channel);
+    }
+
+    function buildPeriodDashboards(sources, cutoff, productsOnly = false) {
+        const dashboards = {};
+        const allRecords = [];
+        for (const channel of CONFIG.channels) {
+            if (!sources[channel.key]) continue;
+            const records = sources[channel.key].filter(record =>
+                record.monthKey <= cutoff && (!productsOnly || isBaseProductSku(record.sku)));
+            dashboards[channel.key] = buildDashboard(records, channel, cutoff);
+            allRecords.push(...records);
+        }
+        if (Object.keys(dashboards).length === CONFIG.channels.length) {
+            dashboards.all = buildDashboard(allRecords, totalChannel, cutoff);
+        }
+        return dashboards;
+    }
+
+    function applyCutoff() {
+        const latest = Object.values(state.latest).sort().at(-1);
+        const cutoff = state.cutoff || latest;
+        state.dashboards = cutoff ? buildPeriodDashboards(state.sources, cutoff, state.productsOnly) : {};
+        const months = latest ? Number(latest.slice(-2)) : 0;
+        byId("cutoff").innerHTML = '<option value="">最新 · ' + (latest || "暂无数据") + '</option>' +
+            Array.from({ length: months }, (_, index) => {
+                const key = toMonthKey(2026, months - index);
+                return '<option value="' + key + '">' + key + '</option>';
+            }).join("");
+        byId("cutoff").value = state.cutoff;
+        byId("cutoff").disabled = !latest;
+        const lagging = CONFIG.channels.filter(c => state.latest[c.key] && state.latest[c.key] < cutoff);
+        const notes = [];
+        if (state.failed.length) {
+            notes.push(state.failed.join("、") + " 同步失败。" + (state.retained
+                ? "继续显示上次成功读取的数据。" : "可选择已同步渠道查看，四渠道合计暂缺。"));
+        }
+        if (lagging.length) notes.push("已录入至 " + lagging.map(c => c.label + " " + state.latest[c.key]).join("、") + "，累计含已录入记录。");
+        if (cutoff && cutoff >= "2026-08" && latest === "2026-08") notes.push("8 月数据可能未录全，可将累计截止月切换至 7 月。");
+        const notice = byId("dataNotice");
+        notice.hidden = !notes.length;
+        notice.textContent = notes.join(" ");
+        byId("sourceStatus").innerHTML = CONFIG.channels.map(c => {
+            const rows = state.sources[c.key];
+            return '<div>' + c.label + ' · ' + (rows
+                ? '最新 ' + state.latest[c.key] + ' · ' + formatNumber(rows.length) + ' 条记录 · ' + CONFIG.storeCounts[c.key] + ' 家在售门店'
+                : '暂缺') + '</div>';
+        }).join("");
+        renderPage();
+    }
+
+    function renderScopeNote(dashboard) {
+        const excluded = visibleChannels().flatMap(channel => state.sources[channel.key] || [])
+            .filter(row => !isBaseProductSku(row.sku) && row.month <= dashboard.latestMonthNumber);
+        const delta = year => excluded.filter(row => row.year === year)
+            .reduce((sum, row) => ({ qty: sum.qty + row.qty, sales: sum.sales + row.sales }), { qty: 0, sales: 0 });
+        const diff = [2026, 2025].map(delta);
+        const hasDiff = diff.some(value => value.qty || Math.abs(value.sales) > 0.005);
+        const note = byId("scopeNote");
+        note.hidden = !hasDiff;
+        note.textContent = (state.productsOnly ? "已排除" : "已计入") + "物料及非标准编码记录，" +
+            diff.map((value, i) => (i ? "去年同期 " : "今年累计 ") + formatNumber(value.qty) + " 件 / " +
+                formatCurrency(value.sales)).join("，") + "。";
+    }
+
+    async function loadData() {
+        if (state.loading) return;
+        state.loading = true;
+        setStatus("同步中", "loading");
+        els.refreshBtn.disabled = true;
+        renderPage();
+        try {
+            const cacheKey = Date.now();
+            const results = await Promise.allSettled(CONFIG.channels.map(channel => fetchRecords(channel, cacheKey)));
+            const sources = {};
+            state.failed = [];
+            results.forEach((result, index) => {
+                const channel = CONFIG.channels[index];
+                if (result.status === "fulfilled") sources[channel.key] = result.value;
+                else {
+                    state.failed.push(channel.label);
+                    console.warn(channel.label, result.reason);
+                }
+            });
+            // A failed refresh must not mix data from two different snapshots.
+            state.retained = state.failed.length > 0 && Boolean(state.dashboards.all);
+            if (!state.retained) {
+                state.sources = sources;
+                state.latest = {};
+                for (const [key, records] of Object.entries(sources)) {
+                    state.latest[key] = records.reduce((last, row) => row.monthKey > last ? row.monthKey : last, "");
+                }
+                if (state.cutoff > (Object.values(state.latest).sort().at(-1) || "")) state.cutoff = "";
+                els.lastUpdated.textContent = Object.keys(sources).length
+                    ? "销售数据读取于 " + new Date().toLocaleString("zh-CN") + " · USD" : "销售数据暂缺";
+            }
+            setStatus(state.failed.length ? "同步异常" : "已同步", state.failed.length ? "error" : "success");
+        } finally {
+            state.loading = false;
+            els.refreshBtn.disabled = false;
+            applyCutoff();
+        }
     }
 
     function parseNumber(value) {
@@ -757,19 +743,6 @@
             maximumFractionDigits: fractionDigits,
             minimumFractionDigits: fractionDigits
         }).format(value);
-    }
-
-    function formatCompactNumber(value) {
-        const numeric = Number(value) || 0;
-        const sign = numeric < 0 ? "-" : "";
-        const absolute = Math.abs(numeric);
-        if (absolute >= 1000000) {
-            return sign + formatNumber(absolute / 1000000, 1) + "M";
-        }
-        if (absolute >= 1000) {
-            return sign + formatNumber(absolute / 1000, 1) + "k";
-        }
-        return formatNumber(numeric);
     }
 
     function formatCompactCurrency(value) {
@@ -855,23 +828,10 @@
     }
 
     function calculateGrowth(current, previous) {
-        if (!Number.isFinite(previous) || previous === 0) {
+        if (!Number.isFinite(current) || !Number.isFinite(previous) || previous === 0) {
             return null;
         }
         return (current - previous) / Math.abs(previous);
-    }
-
-    function describeGrowth(value, positiveWord, negativeWord) {
-        if (value === null || value === undefined || !Number.isFinite(value)) {
-            return "暂无可比同期";
-        }
-        if (Math.abs(value) < 0.0005) {
-            return "与同期基本持平";
-        }
-        if (value > 0) {
-            return positiveWord + " " + formatPercent(value, true);
-        }
-        return negativeWord + " " + formatPercent(value, true);
     }
 
     function hexToRgba(hex, alpha) {
@@ -892,15 +852,6 @@
     function monthIndex(monthKey) {
         const parts = String(monthKey).split("-").map(Number);
         return parts[0] * 12 + parts[1] - 1;
-    }
-
-    function monthSpanInclusive(startMonthKey, endMonthKey) {
-        const startIndex = monthIndex(startMonthKey);
-        const endIndex = monthIndex(endMonthKey);
-        if (!Number.isFinite(startIndex) || !Number.isFinite(endIndex) || endIndex < startIndex) {
-            return 1;
-        }
-        return endIndex - startIndex + 1;
     }
 
     function storeMonthlyMetric(value, channelKey, monthCount) {
@@ -926,7 +877,8 @@
         if (!value) {
             return CONFIG.adjustmentLabel;
         }
-        return value.split("-")[0] || CONFIG.adjustmentLabel;
+        const code = value.split("-")[0].trim();
+        return isBaseProductSku(code) ? code.toUpperCase() : code || CONFIG.adjustmentLabel;
     }
 
     function normalizeProductKey(rawSku) {
@@ -985,7 +937,7 @@
         if (!Number.isFinite(value)) {
             return "—";
         }
-        const truncated = Math.trunc(value * 100) / 100;
+        const truncated = Math.trunc(Number(value + "e2")) / 100;
         return new Intl.NumberFormat("en-US", {
             style: "currency",
             currency: "USD",
@@ -994,11 +946,8 @@
         }).format(truncated);
     }
 
-    function buildMonthRange(records) {
-        if (!records.length) {
-            return [];
-        }
-        const latestIndex = Math.max.apply(null, records.map(record => monthIndex(record.monthKey)));
+    function buildMonthRange(cutoff) {
+        const latestIndex = monthIndex(cutoff);
         const startIndex = CONFIG.startYear * 12;
         const range = [];
         for (let index = startIndex; index <= latestIndex; index += 1) {
@@ -1012,7 +961,7 @@
     }
 
     function blankMetricMap(monthKeys) {
-        const map = {};
+        const map = Object.create(null);
         monthKeys.forEach(monthKey => {
             map[monthKey] = { qty: 0, sales: 0 };
         });
@@ -1081,11 +1030,11 @@
         }).filter(item => {
             return item.sku !== CONFIG.adjustmentLabel &&
                 isBaseProductSku(item.sku) &&
-                (item.qty > 0 || item.sales > 0);
+                (item.qty !== 0 || item.sales !== 0);
         }).sort(compareProductMixItems);
 
-        const totalSales = items.reduce((sum, item) => sum + Math.max(item.sales, 0), 0);
-        const totalQty = items.reduce((sum, item) => sum + Math.max(item.qty, 0), 0);
+        const totalSales = items.reduce((sum, item) => sum + item.sales, 0);
+        const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
 
         items.forEach(item => {
             item.salesShare = totalSales > 0 ? item.sales / totalSales : null;
@@ -1093,7 +1042,7 @@
         });
 
         const relevantKeySet = new Set(relevantKeys);
-        const specificByBase = {};
+        const specificByBase = Object.create(null);
 
         (records || []).forEach(record => {
             if (!relevantKeySet.has(record.monthKey) || !isBaseProductSku(record.sku)) {
@@ -1104,12 +1053,12 @@
             }
 
             const specificSku = String(record.specificSku || "").trim();
-            if (!specificSku || specificSku === record.sku || baseSku(specificSku) !== record.sku) {
+            if (!specificSku || specificSku === record.sku ) {
                 return;
             }
 
             if (!specificByBase[record.sku]) {
-                specificByBase[record.sku] = {};
+                specificByBase[record.sku] = Object.create(null);
             }
             if (!specificByBase[record.sku][specificSku]) {
                 specificByBase[record.sku][specificSku] = {
@@ -1176,7 +1125,7 @@
         const specificSku = String(row["Specific SKU"] || "").trim();
         const qty = parseNumberFromFields(row, ["Total Quantity Sold", "Qty"]);
         const sales = parseNumberFromFields(row, ["Total Sales", "Sales"]);
-        if (!rawSku && !specificSku && qty === 0 && sales === 0) {
+        if (!qty && !sales && !["Total Quantity Sold", "Qty", "Total Sales", "Sales"].some(field => /\d/.test(row[field] ?? ""))) {
             return null;
         }
 
@@ -1226,7 +1175,7 @@
             if (totals.qty === 0 && totals.sales === 0) {
                 return;
             }
-            if (sku === CONFIG.adjustmentLabel && winner) {
+            if (!isBaseProductSku(sku)) {
                 return;
             }
             if (!winner || totals.sales > winner.sales || (totals.sales === winner.sales && totals.qty > winner.qty)) {
@@ -1238,44 +1187,20 @@
             }
         });
         return winner || {
-            sku: CONFIG.adjustmentLabel,
+            sku: "—",
             qty: 0,
             sales: 0
         };
     }
 
-    function findBestGrowthSku(skuMonthly, currentKeys, previousKeys) {
-        let winner = null;
-        Object.keys(skuMonthly).forEach(sku => {
-            if (sku === CONFIG.adjustmentLabel) {
-                return;
-            }
-            const current = sumMetrics(skuMonthly[sku], currentKeys);
-            const previous = sumMetrics(skuMonthly[sku], previousKeys);
-            const growth = calculateGrowth(current.sales, previous.sales);
-            if (!Number.isFinite(growth) || previous.sales <= 0) {
-                return;
-            }
-            if (!winner || growth > winner.growth) {
-                winner = {
-                    sku: sku,
-                    growth: growth,
-                    current: current,
-                    previous: previous
-                };
-            }
-        });
-        return winner;
-    }
-
-    function buildMonthlyRows(monthKeys, monthlyTotals, skuMonthly) {
+    function buildMonthlyRows(monthKeys, monthlyTotals, skuMonthly, reported) {
         return monthKeys.map(monthKey => {
+            if (!reported.has(monthKey)) return { monthKey, qty: null, sales: null, qtyYoY: null, salesYoY: null, qtyMoM: null, salesMoM: null };
             const current = monthlyTotals[monthKey] || { qty: 0, sales: 0 };
             const previous = monthlyTotals[previousMonthKey(monthKey)] || { qty: 0, sales: 0 };
             const lastYear = monthlyTotals[sameMonthLastYearKey(monthKey)] || { qty: 0, sales: 0 };
             return {
                 monthKey: monthKey,
-                remainingInventory: null,
                 qty: current.qty,
                 sales: current.sales,
                 qtyMoM: calculateGrowth(current.qty, previous.qty),
@@ -1287,11 +1212,11 @@
         });
     }
 
-    function buildDashboard(records, channel) {
-        const monthKeys = buildMonthRange(records);
+    function buildDashboard(records, channel, cutoff) {
+        const monthKeys = buildMonthRange(cutoff);
         const monthlyTotals = blankMetricMap(monthKeys);
         const yearlyTotals = {};
-        const skuMonthly = {};
+        const skuMonthly = Object.create(null);
 
         CONFIG.focusYears.forEach(year => {
             yearlyTotals[year] = { qty: 0, sales: 0 };
@@ -1324,10 +1249,9 @@
             samePeriodKeys[year] = yearKeys[year].filter(monthKey => Number(monthKey.slice(5, 7)) <= latestMonthNumber);
         });
 
-        const monthlyRows = buildMonthlyRows(monthKeys, monthlyTotals, skuMonthly);
+        const reported = new Set(records.map(record => record.monthKey));
+        const monthlyRows = buildMonthlyRows(monthKeys, monthlyTotals, skuMonthly, reported);
         const latestMonth = monthlyTotals[latestMonthKey] || { qty: 0, sales: 0 };
-        const previousMonth = monthlyTotals[previousMonthKey(latestMonthKey)] || { qty: 0, sales: 0 };
-        const latestMonthLastYear = monthlyTotals[sameMonthLastYearKey(latestMonthKey)] || { qty: 0, sales: 0 };
         const samePeriodByYear = {};
 
         CONFIG.focusYears.forEach(year => {
@@ -1338,7 +1262,7 @@
 
         return {
             channel: channel,
-            records: records,
+            reported,
             monthKeys: monthKeys,
             yearKeys: yearKeys,
             samePeriodKeys: samePeriodKeys,
@@ -1350,13 +1274,11 @@
             latestMonthKey: latestMonthKey,
             latestMonthNumber: latestMonthNumber,
             latestMonth: latestMonth,
-            previousMonth: previousMonth,
-            latestMonthLastYear: latestMonthLastYear,
+
             samePeriodByYear: samePeriodByYear,
-            latestTopSku: findTopSkuForMonths(skuMonthly, [latestMonthKey]),
             ytdTopSku: findTopSkuForMonths(skuMonthly, samePeriodKeys[2026]),
-            annualTopSku2025: findTopSkuForMonths(skuMonthly, yearKeys[2025]),
-            bestGrowthSku2026: findBestGrowthSku(skuMonthly, samePeriodKeys[2026], samePeriodKeys[2025]),
+
+            historicalMix: () => buildProductMix(records, skuMonthly, monthKeys, CONFIG.legacyMixStart),
             productMixSinceStart: productMixSinceStart
         };
     }
@@ -1365,74 +1287,8 @@
         return state.dashboards[state.activeChannelKey] || null;
     }
 
-    function getChannelConfig(channelKey) {
-        return CONFIG.channels.find(channel => channel.key === channelKey) || {
-            key: channelKey,
-            label: String(channelKey || "").toUpperCase(),
-            accent: CONFIG.colors.qty
-        };
-    }
-
-    function setActiveChannel(channelKey, options) {
-        const nextChannel = getChannelConfig(channelKey);
-        if (!nextChannel || !nextChannel.key) {
-            return;
-        }
-        state.activeChannelKey = nextChannel.key;
-        renderAll();
-
-        if (options && options.scrollToBusinessDetail) {
-            requestAnimationFrame(() => {
-                const detail = document.getElementById("business-detail-" + nextChannel.key);
-                if (detail && typeof detail.scrollIntoView === "function") {
-                    detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
-                }
-            });
-        }
-    }
-
     function channelStyle(channel) {
         return "--channel-accent:" + channel.accent + ";--channel-soft:" + hexToRgba(channel.accent, 0.14) + ";";
-    }
-
-    function hydrateStaticCopy() {
-        document.title = "NATM | 2024-2026 Multi-Channel Dashboard";
-
-        if (els.eyebrow) {
-            els.eyebrow.textContent = "NATM Unified Dashboard";
-        }
-        if (els.heroTitle) {
-            els.heroTitle.textContent = "NATM 2024-2026 多渠道销售分析";
-        }
-        if (els.heroCopy) {
-            els.heroCopy.innerHTML = [
-                "页面直接读取 Google Sheet 中 <code>NFM Sales Data</code>、<code>RCW Sales Data</code>、",
-                "<code>Abt Sales Data</code> 与 <code>BSM Sales Data</code> 的 <code>A:F</code> 明细数据，",
-                "按基础 SKU 自动聚合，并统一输出年度汇总、月度环比 / 同比、SKU 趋势和明细表。",
-                "后续如继续在同一个工作簿增加 NATM 渠道，也可以沿用这套结构继续扩展。"
-            ].join("");
-        }
-        if (els.refreshBtn) {
-            els.refreshBtn.textContent = "刷新在线数据";
-        }
-        if (els.footer) {
-            els.footer.innerHTML = [
-                "数据源：",
-                "<a href=\"" + CONFIG.workbookUrl + "\" target=\"_blank\" rel=\"noreferrer\">Google Sheet - NATM Sales Workbook</a>",
-                "。页面实时读取四个 NATM 渠道工作表的 <code>A:F</code> 明细，",
-                "并按 2024 全年、2025 全年和 2026 YTD 做统一口径分析。"
-            ].join("");
-        }
-
-        document.querySelectorAll("#metricToggle .metric-btn").forEach(button => {
-            button.textContent = button.dataset.metric === "sales" ? "销售额" : "销量";
-        });
-
-        if (els.skuMetricSelect) {
-            Array.from(els.skuMetricSelect.options).forEach(option => {
-                option.text = option.value === "sales" ? "销售额" : "销量";
-            });
-        }
     }
 
     function renderProfileTags(values, className) {
@@ -1448,56 +1304,12 @@
         return "<span class=\"mix-badge" + (isPopSku ? "" : " out") + "\">" + (isPopSku ? "POP" : "非POP") + "</span>";
     }
 
-    function joinBusinessTags(values) {
-        return (values || []).join(" / ") || "暂无";
-    }
-
-    function firstContactLine(value) {
-        return String(value || "").split("/")[0].trim() || "暂无";
-    }
-
     function mixExpansionKey(channelKey, baseSkuValue) {
         return String(channelKey || "") + ":" + String(baseSkuValue || "");
     }
 
     function isMixBaseExpanded(channelKey, baseSkuValue) {
         return Boolean(state.expandedMixBases[mixExpansionKey(channelKey, baseSkuValue)]);
-    }
-
-    function renderProductMixTable(items, popSkuSet) {
-        if (!items.length) {
-            return "<div class=\"table-note\">2025-09 至今暂无卖出记录</div>";
-        }
-        return [
-            "<div class=\"table-wrap profile-table-wrap\">",
-            "<table class=\"profile-table\">",
-            "<thead>",
-            "<tr>",
-            "<th>SKU</th>",
-            "<th>属性</th>",
-            "<th>销量</th>",
-            "<th>销售额</th>",
-            "<th>销售额占比</th>",
-            "</tr>",
-            "</thead>",
-            "<tbody>",
-            items.map(item => {
-                const isPopSku = popSkuSet.has(item.sku);
-                const shareText = item.salesShare !== null ? formatPercent(item.salesShare, true) : "—";
-                return [
-                    "<tr>",
-                    "<td><strong>" + escapeHtml(item.sku) + "</strong></td>",
-                    "<td>" + renderMixBadge(isPopSku) + "</td>",
-                    "<td>" + formatNumber(item.qty) + "</td>",
-                    "<td>" + formatCurrency(item.sales) + "</td>",
-                    "<td>" + shareText + "</td>",
-                    "</tr>"
-                ].join("");
-            }).join(""),
-            "</tbody>",
-            "</table>",
-            "</div>"
-        ].join("");
     }
 
     function renderBusinessMetricCard(label, value) {
@@ -1599,31 +1411,16 @@
         const hasStructuredMeta = Boolean(parsedMeta.channel || parsedMeta.status || parsedMeta.priority);
         const isTodo = Boolean(options && options.isTodo);
         const priority = source.priority || parsedMeta.priority || "";
-        let title = source.title || "";
-        let note = source.note || source.text || "";
-        let migratedStatus = source.status || parsedMeta.status || "";
-        let migratedPriority = priority;
-        if (isTodo && /OpenRun(?:\s*Air)?\s*2/.test(title + " " + note)) {
-            title = "跟进 OpenRun Air 2 小型 CE 店提需后的送样动作";
-            migratedStatus = /待补齐|待提需/.test(migratedStatus) ? "已提需" : migratedStatus;
-            migratedPriority = /高|紧急|urgent|high/i.test(String(migratedPriority || "")) ? "中" : migratedPriority;
-            note = note
-                .replace(/OpenRun(?:\s*Air)?\s*2/g, "OpenRun Air 2")
-                .replace(/OpenDots 2 已有样品，OpenRun Air 2 仍缺提需/, "OpenFit Air 2 已完成提需，OpenDots 2 已有样品；OpenRun Air 2 仍未提需")
-                .replace(/仍缺提需/, "仍未提需")
-                .replace(/OpenRun Air 2 仍未提需，需要尽快补齐并和 buyer 对上送样节奏。?/, "OpenRun Air 2 已完成提需并归类在小型 CE 店，下一步跟进样品到手、buyer 对接和送样节奏。");
-            if (/仍未提需|补齐/.test(note)) {
-                note = "OpenFit Air 2 和 OpenRun Air 2 均已完成提需；OpenRun Air 2 已归类在小型 CE 店，下一步跟进样品到手、buyer 对接和送样节奏。";
-            }
-        }
+        const title = source.title || "";
+        const note = source.note || source.text || "";
         return Object.assign({}, source, {
             id: source.id || createActionId("task"),
             title: title,
             note: note,
             meta: hasStructuredMeta ? parsedMeta.meta : (source.meta || ""),
             channel: source.channel || parsedMeta.channel || "",
-            status: migratedStatus,
-            priority: migratedPriority ? normalizeActionPriorityValue(migratedPriority) : (isTodo ? "中" : "")
+            status: source.status || parsedMeta.status || "",
+            priority: priority ? normalizeActionPriorityValue(priority) : (isTodo ? "中" : "")
         });
     }
 
@@ -1791,10 +1588,10 @@
             state.actionBoard = normalizeActionBoard(saved);
         } catch (error) {
             console.warn("Failed to read NATM action board storage", error);
+            reportStorageError();
             state.actionBoard = buildDefaultActionBoard();
         }
 
-        saveActionBoard();
         return state.actionBoard;
     }
 
@@ -1806,6 +1603,7 @@
             window.localStorage.setItem(ACTION_BOARD_STORAGE_KEY, JSON.stringify(state.actionBoard));
         } catch (error) {
             console.warn("Failed to save NATM action board storage", error);
+            reportStorageError();
         }
     }
 
@@ -1932,7 +1730,7 @@
         els.actionEditorNoteInput.value = item.note || "";
         els.actionEditorMetaInput.value = item.meta || "";
         if (els.actionEditorChannelInput) {
-            els.actionEditorChannelInput.value = item.channel || "";
+            els.actionEditorChannelInput.value = item.channel || (!itemId && isTodo && state.activeChannelKey !== "all" ? getChannelConfig(state.activeChannelKey).label : "");
         }
         if (els.actionEditorStatusInput) {
             els.actionEditorStatusInput.value = item.status || "";
@@ -2010,12 +1808,12 @@
         }
 
         saveActionBoard();
-        renderTopActionGrid();
+        renderPage();
         closeActionEditor();
     }
 
     function renderChecklistCard(module) {
-        const items = module.rows || [];
+        const items = isTodoActionModule(module) ? visibleTodos() : module.rows || [];
         const emptyText = module.body || "暂时空着";
         return [
             "<article class=\"info-card checklist-card\">",
@@ -2206,8 +2004,8 @@
             "</thead>",
             "<tbody>",
             topItems.map((item, index) => {
-                const qtyShare = item.qtyShare !== null ? formatPercent(item.qtyShare, true) : "—";
-                const salesShare = item.salesShare !== null ? formatPercent(item.salesShare, true) : "—";
+                const qtyShare = item.qtyShare !== null ? percentage(item.qtyShare) : "—";
+                const salesShare = item.salesShare !== null ? percentage(item.salesShare) : "—";
                 return [
                     "<tr>",
                     "<td>" + renderRankIndex(index + 1) + "</td>",
@@ -2231,8 +2029,13 @@
 
         const activeChannel = getChannelConfig(state.activeChannelKey);
         const activeDashboard = state.dashboards[state.activeChannelKey];
-        const activeProfile = CONFIG.channelProfiles[state.activeChannelKey] || {};
-        const activeMix = activeDashboard ? activeDashboard.productMixSinceStart : null;
+        const activeProfile = state.activeChannelKey === "all" ? {} : currentProfile(state.activeChannelKey);
+        const startMonth = state.includePriorMix ? CONFIG.legacyMixStart : CONFIG.structureStartMonth;
+        const mixes = Object.fromEntries(visibleChannels().map(({key}) => {
+            const dashboard = state.dashboards[key];
+            return [key, state.includePriorMix ? dashboard.historicalMix() : dashboard.productMixSinceStart];
+        }));
+        const activeMix = mixes[activeChannel.key];
         const activeItems = activeMix ? activeMix.items : [];
         const activePopSet = new Set(activeProfile.popSkus || []);
         const topMixItems = activeItems.slice(0, 3);
@@ -2245,27 +2048,28 @@
             "<div>",
             "<p class=\"info-kicker\">完整结构</p>",
             "<h3 class=\"info-card-title\">完整产品结构</h3>",
-            "<p class=\"info-card-copy\">按渠道折叠展示 2025-09 至今所有实际卖出的产品结构，同时保留大类 SKU 与 Specific SKU 两层记录；点击某个渠道即可展开查看完整明细。</p>",
+            "<p class=\"info-card-copy\">" + startMonth + " 至 " + activeDashboard.latestMonthKey + " · 仅计算商品净销量与净销售额，不含物料和未归属调整。</p>",
             "</div>",
-            "<span class=\"info-badge\">Full Mix</span>",
+            '<select id="mixRange" aria-label="产品结构统计期间"><option value="ytd">2026 年累计</option>' +
+                '<option value="history"' + (state.includePriorMix ? ' selected' : '') + '>自 2025 年 9 月起</option></select>',
             "</div>",
-            activeMix ? [
+            activeMix && activeChannel.key !== "all" ? [
                 "<div class=\"business-metric-grid mix-watch-grid\">",
-                renderMixWatchCard("当前渠道", activeChannel.label, "下面默认展开当前选中的渠道结构"),
+                renderMixWatchCard("当前渠道", activeChannel.label, "在售门店 " + CONFIG.storeCounts[activeChannel.key] + " 家"),
                 renderMixWatchCard("Top SKU", topMixItems.length ? topMixItems.map(item => item.sku).join(" / ") : "暂无", topMixItems.length ? ("Top1 销售额 " + formatCurrency(topMixItems[0].sales)) : ""),
-                renderMixWatchCard("非 POP 重点", topNonPopItem ? topNonPopItem.sku : "暂无", topNonPopItem ? ("销售额 " + formatCurrency(topNonPopItem.sales)) : "当前卖出结构已基本被 POP 覆盖"),
-                renderMixWatchCard("POP 覆盖", activeProfile.popSkus && activeProfile.popSkus.length ? (String(popSoldCount) + "/" + String(activeProfile.popSkus.length)) : "暂无 POP", activeMix ? ("统计口径：2025-09 至 " + activeDashboard.latestMonthKey) : ""),
+                renderMixWatchCard("非 POP 重点", topNonPopItem ? topNonPopItem.sku : "暂无", topNonPopItem ? ("销售额 " + formatCurrency(topNonPopItem.sales)) : "当前动销型号均有 POP"),
+                renderMixWatchCard("POP 覆盖", activeProfile.popSkus && activeProfile.popSkus.length ? (String(popSoldCount) + "/" + String(activeProfile.popSkus.length)) : "暂无 POP", activeMix ? ("统计口径：" + startMonth + " 至 " + activeDashboard.latestMonthKey) : ""),
                 "</div>"
             ].join("") : "",
             "<div class=\"mix-accordion\">",
-            CONFIG.channels.map(channel => {
+            visibleChannels().map(channel => {
                 const dashboard = state.dashboards[channel.key];
-                const profile = CONFIG.channelProfiles[channel.key];
+                const profile = currentProfile(channel.key);
                 const popSkuSet = new Set(profile.popSkus);
-                const rows = dashboard ? dashboard.productMixSinceStart.detailedRows : [];
+                const productMix = mixes[channel.key];
+                const rows = productMix.detailedRows;
                 const channelLabel = profile.displayName || channel.label;
-                const productMix = dashboard ? dashboard.productMixSinceStart : { totalQty: 0, totalSales: 0 };
-                const mixMonthCount = dashboard ? monthSpanInclusive(CONFIG.structureStartMonth, dashboard.latestMonthKey) : 1;
+                const mixMonthCount = productMix.monthKeys.length;
                 const mixStoreMonthlyQty = storeMonthlyMetric(productMix.totalQty, channel.key, mixMonthCount);
                 const mixStoreMonthlySales = storeMonthlyMetric(productMix.totalSales, channel.key, mixMonthCount);
                 const openAttr = state.activeChannelKey === channel.key ? " open" : "";
@@ -2275,7 +2079,7 @@
                         "<details class=\"mix-accordion-item\"" + openAttr + " style=\"" + channelStyle(channel) + "\">",
                         "<summary class=\"mix-accordion-summary\">",
                         "<div class=\"mix-accordion-title\"><strong>" + escapeHtml(channelLabel) + "</strong><span class=\"channel-chip\">NATM</span></div>",
-                        "<div class=\"mix-accordion-meta\"><span>暂无卖出 SKU 结构记录</span></div>",
+                        "<div class=\"mix-accordion-meta\"><span>暂无进货记录</span></div>",
                         "</summary>",
                         "</details>"
                     ].join("");
@@ -2285,7 +2089,7 @@
                     "<details class=\"mix-accordion-item\"" + openAttr + " style=\"" + channelStyle(channel) + "\">",
                     "<summary class=\"mix-accordion-summary\">",
                     "<div class=\"mix-accordion-title\"><strong>" + escapeHtml(channelLabel) + "</strong><span class=\"channel-chip\">NATM</span></div>",
-                    "<div class=\"mix-accordion-meta\"><span>总销量 " + formatNumber(productMix.totalQty) + "</span><span>总销售额 " + formatCurrency(productMix.totalSales) + "</span><span>单店单月销量 " + formatNumber(mixStoreMonthlyQty, 1) + "</span><span>单店单月销售额 " + formatCurrency(mixStoreMonthlySales, 1) + "</span><span>大类 SKU " + formatNumber(dashboard.productMixSinceStart.items.length) + "</span></div>",
+                    "<div class=\"mix-accordion-meta\"><span>总销量 " + formatNumber(productMix.totalQty) + "</span><span>总销售额 " + formatCurrency(productMix.totalSales) + "</span><span>单店单月销量 " + formatNumber(mixStoreMonthlyQty, 1) + "</span><span>单店单月销售额 " + formatCurrency(mixStoreMonthlySales, 1) + "</span><span>大类 SKU " + formatNumber(productMix.items.length) + "</span></div>",
                     "</summary>",
                     "<div class=\"mix-accordion-body\">",
                     "<div class=\"table-wrap\">",
@@ -2308,8 +2112,8 @@
                     "</thead>",
                     "<tbody>",
                     rows.map(row => {
-                        const qtyShare = row.qtyShare !== null ? formatPercent(row.qtyShare, true) : "—";
-                        const salesShare = row.salesShare !== null ? formatPercent(row.salesShare, true) : "—";
+                        const qtyShare = row.qtyShare !== null ? percentage(row.qtyShare) : "—";
+                        const salesShare = row.salesShare !== null ? percentage(row.salesShare) : "—";
                         const isPopSku = popSkuSet.has(row.baseSku || row.sku);
                         const hasSpecificRows = row.level === "base" && row.specificItems && row.specificItems.length;
                         const isExpanded = row.level === "base" ? isMixBaseExpanded(channel.key, row.baseSku) : false;
@@ -2323,7 +2127,7 @@
                             : [
                                 "<div class=\"mix-base-sku-wrap\">",
                                 hasSpecificRows
-                                    ? "<button class=\"mix-toggle-btn\" type=\"button\" data-mix-channel=\"" + escapeHtml(channel.key) + "\" data-mix-base=\"" + escapeHtml(row.baseSku) + "\">" + (isExpanded ? "收起" : "展开") + "</button>"
+                                    ? "<button class=\"mix-toggle-btn\" type=\"button\" aria-expanded=\"" + isExpanded + "\" data-mix-channel=\"" + escapeHtml(channel.key) + "\" data-mix-base=\"" + escapeHtml(row.baseSku) + "\">" + (isExpanded ? "收起" : "展开") + "</button>"
                                     : "",
                                 "<strong>" + escapeHtml(row.sku) + "</strong>",
                                 "</div>"
@@ -2480,10 +2284,10 @@
             state.requestPlan = normalizeRequestPlan(saved);
         } catch (error) {
             console.warn("Failed to read NATM sample request table storage", error);
+            reportStorageError();
             state.requestPlan = buildDefaultRequestPlan();
         }
 
-        saveRequestPlan();
         return state.requestPlan;
     }
 
@@ -2495,6 +2299,7 @@
             window.localStorage.setItem(REQUEST_PLAN_STORAGE_KEY, JSON.stringify(state.requestPlan));
         } catch (error) {
             console.warn("Failed to save NATM sample request table storage", error);
+            reportStorageError();
         }
     }
 
@@ -2546,7 +2351,7 @@
                     "<td>" + renderTableActions(row.id, "data-request-edit", "data-request-delete") + "</td>",
                     "</tr>"
                 ].join("");
-            }).join("") : "<tr><td colspan=\"9\">暂时空着，可以点击新增补充。</td></tr>",
+            }).join("") : "<tr><td colspan=\"9\">暂无记录</td></tr>",
             "</tbody>",
             "</table>",
             "</div>",
@@ -2700,9 +2505,9 @@
             state.popPlan = normalizePopPlan(saved);
         } catch (error) {
             console.warn("Failed to read NATM POP plan storage", error);
+            reportStorageError();
             state.popPlan = buildDefaultPopPlan();
         }
-        savePopPlan();
         return state.popPlan;
     }
 
@@ -2714,6 +2519,7 @@
             window.localStorage.setItem(POP_PLAN_STORAGE_KEY, JSON.stringify(state.popPlan));
         } catch (error) {
             console.warn("Failed to save NATM POP plan storage", error);
+            reportStorageError();
         }
     }
 
@@ -2768,7 +2574,7 @@
             "<div class=\"info-card-head\">",
             "<div>",
             "<p class=\"info-kicker\">POP 更新</p>",
-            "<h3 class=\"info-card-title\">POP下一步更新计划</h3>",
+            "<h3 class=\"info-card-title\">POP 陈列与更新</h3>",
             "<p class=\"info-card-copy\">拆成 POP 当前产品组合与下一步更新计划，两张表都可以直接新增、编辑、删除。</p>",
             "</div>",
             "<span class=\"info-badge\">POP Table</span>",
@@ -2788,7 +2594,7 @@
                     "<td>" + renderTableActions(row.id, "data-pop-edit-combo", "data-pop-delete-combo") + "</td>",
                     "</tr>"
                 ].join("");
-            }).join("") : "<tr><td colspan=\"4\">暂时空着，可以点击新增补充。</td></tr>",
+            }).join("") : "<tr><td colspan=\"4\">暂无记录</td></tr>",
             "</tbody>",
             "</table>",
             "</div>",
@@ -2810,7 +2616,7 @@
                     "<td>" + renderTableActions(row.id, "data-pop-edit-update", "data-pop-delete-update") + "</td>",
                     "</tr>"
                 ].join("");
-            }).join("") : "<tr><td colspan=\"6\">暂时空着，可以点击新增补充。</td></tr>",
+            }).join("") : "<tr><td colspan=\"6\">暂无记录</td></tr>",
             "</tbody>",
             "</table>",
             "</div>",
@@ -2947,10 +2753,7 @@
         if (!els.businessSupportGrid) {
             return;
         }
-        els.businessSupportGrid.innerHTML = [
-            renderRequestPlanCard(),
-            CONFIG.businessPlaceholders.costMargin
-        ].map(item => typeof item === "string" ? item : renderInfoCard(item)).join("");
+        els.businessSupportGrid.innerHTML = renderRequestPlanCard();
     }
 
     function renderTopActionGrid() {
@@ -2958,10 +2761,11 @@
             return;
         }
         const board = ensureActionBoard();
+        byId("taskCount").textContent = visibleTodos().length;
         els.topActionGrid.innerHTML = [
             board.modules.map(renderChecklistCard).join(""),
-            renderActionHistory(board.history),
-            renderDeletedActions(board.deletedTasks)
+            renderActionHistory(board.history.filter(row => matchesChannel(row.channel))),
+            renderDeletedActions(board.deletedTasks.filter(row => matchesChannel(row.channel)))
         ].join("");
     }
 
@@ -3096,15 +2900,15 @@
 
     function clearActionHistory() {
         const board = ensureActionBoard();
-        if (!board.history.length || !window.confirm("确认清空所有历史完成事件吗？")) {
+        if (!board.history.length || !window.confirm("确认清空当前筛选下的历史完成事件吗？")) {
             return;
         }
-        board.history.forEach(item => {
+        board.history.filter(row => matchesChannel(row.channel)).forEach(item => {
             if (item.sourceTaskId) {
                 updateDeletedActionId(item.sourceTaskId, true);
             }
         });
-        board.history = [];
+        board.history = board.history.filter(row => !matchesChannel(row.channel));
         saveActionBoard();
         renderTopActionGrid();
     }
@@ -3157,21 +2961,20 @@
     function clearDeletedActions() {
         const board = ensureActionBoard();
         board.deletedTasks = Array.isArray(board.deletedTasks) ? board.deletedTasks : [];
-        if (!board.deletedTasks.length || !window.confirm("确认清空所有已删除任务记录吗？")) {
+        if (!board.deletedTasks.length || !window.confirm("确认清空当前筛选下的已删除任务记录吗？")) {
             return;
         }
-        board.deletedTasks.forEach(item => {
+        board.deletedTasks.filter(row => matchesChannel(row.channel)).forEach(item => {
             if (item.sourceTaskId) {
                 updateDeletedActionId(item.sourceTaskId, true);
             }
         });
-        board.deletedTasks = [];
+        board.deletedTasks = board.deletedTasks.filter(row => !matchesChannel(row.channel));
         saveActionBoard();
         renderTopActionGrid();
     }
 
-    function buildChannelStrategyModules() {
-        const activeChannel = getChannelConfig(state.activeChannelKey);
+    function buildChannelStrategyModules(activeChannel) {
         const research = CONFIG.channelResearch[activeChannel.key] || {};
         const target = CONFIG.channelTargets[activeChannel.key] || { qty: 0, sales: 0 };
         const dashboard = state.dashboards[activeChannel.key];
@@ -3182,7 +2985,7 @@
             {
                 kicker: "渠道洞察",
                 title: "渠道特点及用户画像",
-                description: "当前展示 " + activeChannel.label + " 的渠道特点与用户画像；点击上方渠道卡片可切换。",
+                description: "当前展示 " + activeChannel.label + " 的渠道特点与用户画像。",
                 badge: activeChannel.label,
                 rows: [
                     {
@@ -3243,11 +3046,69 @@
         ];
     }
 
+    function renderBusinessOverview() {
+        els.businessOverviewGrid.innerHTML = visibleChannels().map(channel => {
+            const dashboard = state.dashboards[channel.key];
+            const profile = currentProfile(channel.key);
+            if (dashboard) return renderBusinessDetailPanel(channel, profile, dashboard);
+            return '<article class="panel"><h2>' + channel.label + '</h2>' + renderStoreFootprint(profile) +
+                '<p>Buyer ' + escapeHtml(profile.buyer) + '</p><p>Account ' + escapeHtml(profile.account) +
+                '</p><p>2026 出货价 ' + escapeHtml(profile.shipPrice2026) + '</p>' + renderPopVisual(profile) + '</article>';
+        }).join("");
+    }
+
     function renderChannelStrategyGrid() {
-        if (!els.channelStrategyGrid) {
-            return;
+        els.channelStrategyGrid.innerHTML = visibleChannels().map(channel =>
+            '<details class="panel strategy"' + (state.activeChannelKey === channel.key ? ' open' : '') +
+            '><summary>' + channel.label + ' · ' + escapeHtml(CONFIG.channelResearch[channel.key].profileTitle) +
+            '</summary><div class="strategy-body">' + buildChannelStrategyModules(channel).map(renderInfoCard).join("") +
+            '</div></details>').join("");
+    }
+
+    function renderSkuTables() {
+        const dashboard = getActiveDashboard();
+        if (!dashboard) return;
+        const query = byId("skuSearch").value.trim().toLowerCase();
+        const metric = state.selectedMetric;
+        const skus = dashboard.baseSkus.filter(sku => sku.toLowerCase().includes(query))
+            .sort((a, b) => sumMetrics(dashboard.skuMonthly[b], dashboard.yearKeys[2026])[metric] -
+                sumMetrics(dashboard.skuMonthly[a], dashboard.yearKeys[2026])[metric]);
+        const fmt = value => metricValue(metric, value);
+        const link = sku => '<a href="#skuTrendSection" data-detail="' + escapeHtml(sku) + '">' + escapeHtml(sku) + '</a>';
+        const rows = skus.map(sku => {
+            const series = dashboard.skuMonthly[sku];
+            const [y24, y25, y26] = CONFIG.focusYears.map(year => sumMetrics(series, dashboard.yearKeys[year])[metric]);
+            const baseline = sumMetrics(series, dashboard.samePeriodKeys[2025])[metric];
+            const total = dashboard.yearlyTotals[2026][metric];
+            const cells = [link(sku), fmt(y24), fmt(y25), renderDelta(calculateGrowth(y25, y24)), fmt(baseline),
+                fmt(y26), renderDelta(calculateGrowth(y26, baseline)), percentage(total > 0 ? y26 / total : null),
+                dashboard.reported.has(dashboard.latestMonthKey) ? fmt(series[dashboard.latestMonthKey][metric]) : "—"];
+            return "<tr>" + cells.map(cell => "<td>" + cell + "</td>").join("") + "</tr>";
+        });
+        byId("skuSummaryTable").innerHTML = tableMarkup(["SKU", "2024 全年", "2025 全年", "2025 同比", "2025 同期",
+            "2026 累计", "累计同比", "累计占比", dashboard.latestMonthKey], rows);
+        const months = dashboard.monthKeys.filter(key => key.startsWith(byId("matrixYear").value));
+        const matrixRows = skus.map(sku => "<tr><td>" + link(sku) + "</td>" +
+            months.map(key => "<td>" + (dashboard.reported.has(key) ? fmt(dashboard.skuMonthly[sku][key][metric]) : "—") + "</td>").join("") + "</tr>");
+        els.skuMatrixTable.innerHTML = tableMarkup(["SKU", ...months], matrixRows);
+        if (!skus.length) {
+            for (const table of [byId("skuSummaryTable"), els.skuMatrixTable]) {
+                table.tBodies[0].innerHTML = '<tr><td colspan="' + table.rows[0].cells.length + '">没有匹配的 SKU</td></tr>';
+            }
         }
-        els.channelStrategyGrid.innerHTML = buildChannelStrategyModules().map(renderInfoCard).join("");
+    }
+
+    function promoInMonth(row, month) {
+        if (month === "all") return true;
+        const match = row.date.match(/^(\d+)\.\d+\s*[-~]\s*(\d+)\./);
+        if (!match) return row.month === month;
+        const number = promoMonthValue(month);
+        return number >= Number(match[1]) && number <= Number(match[2]);
+    }
+
+    function reportStorageError() {
+        byId("storageNotice").hidden = false;
+        byId("storageNotice").textContent = "浏览器本地记录读取或保存失败，请检查存储权限和可用空间。";
     }
 
     function renderPromoCalendarPanel() {
@@ -3256,38 +3117,28 @@
         }
         const monthOptions = getPromoMonthOptions();
         const selectedMonth = state.selectedPromoMonth || "all";
-        const selectedChannel = state.selectedPromoChannel || "all";
-        const visibleChannels = selectedChannel === "all"
-            ? CONFIG.channels
-            : CONFIG.channels.filter(channel => channel.key === selectedChannel);
+        const selectedChannel = state.activeChannelKey;
         els.promoCalendarPanel.innerHTML = [
-            "<p class=\"promo-panel-intro\">已根据四个渠道的 promo calendar Excel 汇总成表格，支持按月份和渠道筛选，便于直接和下方月度总览对照查看。</p>",
+            '<div class="section-head"><h2>2026 年促销档期</h2><a href="#monthlySection">月度分析 →</a></div>',
             "<div class=\"promo-filter-bar\">",
             ["all"].concat(monthOptions).map(month => {
                 const isActive = month === selectedMonth ? " active" : "";
-                const label = month === "all" ? "All" : month;
+                const label = month === "all" ? "全部月份" : promoMonthValue(month) + " 月";
                 return "<button class=\"metric-btn" + isActive + "\" type=\"button\" data-promo-month=\"" + escapeHtml(month) + "\">" + escapeHtml(label) + "</button>";
             }).join(""),
             "</div>",
-            "<div class=\"promo-filter-bar compact\">",
-            ["all"].concat(CONFIG.channels.map(channel => channel.key)).map(channelKey => {
-                const isActive = channelKey === selectedChannel ? " active" : "";
-                const label = channelKey === "all" ? "All Channels" : getChannelConfig(channelKey).label;
-                return "<button class=\"metric-btn" + isActive + "\" type=\"button\" data-promo-channel=\"" + escapeHtml(channelKey) + "\">" + escapeHtml(label) + "</button>";
-            }).join(""),
-            "</div>",
             "<div class=\"mix-accordion\">",
-            visibleChannels.map(channel => {
+            visibleChannels().map(channel => {
                 const calendar = CONFIG.promoCalendars[channel.key] || { source: "", rows: [] };
                 const allRows = sortPromoRows(calendar.rows);
                 const rows = selectedMonth === "all"
                     ? allRows
-                    : allRows.filter(row => row.month === selectedMonth);
+                    : allRows.filter(row => promoInMonth(row, selectedMonth));
                 const months = Array.from(new Set(allRows.map(row => row.month)));
                 const coverage = selectedMonth === "all"
                     ? (months.length ? months[0] + (months.length > 1 ? " - " + months[months.length - 1] : "") : "—")
                     : selectedMonth;
-                const modelCount = rows.reduce((total, row) => total + row.models.length, 0);
+                const modelCount = new Set(rows.flatMap(row => row.models)).size;
                 const openAttr = selectedChannel === "all"
                     ? (state.activeChannelKey === channel.key ? " open" : "")
                     : " open";
@@ -3308,14 +3159,14 @@
                         rows.map(row => {
                             return [
                                 "<tr>",
-                                "<td><strong>" + escapeHtml(row.month) + "</strong></td>",
+                                "<td><strong>" + promoMonthValue(row.month) + " 月" + "</strong></td>",
                                 "<td>" + escapeHtml(row.date) + "</td>",
                                 "<td>" + escapeHtml(row.product) + "</td>",
                                 "<td>" + formatPercent(row.discount, true) + "</td>",
-                                "<td>" + formatCurrency(row.priceAsIs, 2) + "</td>",
-                                "<td>" + formatCurrency(row.priceToBe, 2) + "</td>",
-                                "<td>" + formatCurrency(row.saving, 2) + "</td>",
-                                "<td>" + formatCurrency(row.rebate, 2) + "</td>",
+                                "<td>" + formatProductPrice(row.priceAsIs) + "</td>",
+                                "<td>" + formatProductPrice(row.priceToBe) + "</td>",
+                                "<td>" + formatProductPrice(row.saving) + "</td>",
+                                "<td>" + formatProductPrice(row.rebate) + "</td>",
                                 "<td class=\"promo-model-cell\">" + renderPromoModels(row.models) + "</td>",
                                 "</tr>"
                             ].join("");
@@ -3330,117 +3181,8 @@
                 ].join("");
             }).join(""),
             "</div>",
-            "<p class=\"promo-compare-copy\">建议把这块与下方月度总览一起看，重点对照促销档期前后 1-2 个月的销量、销售额和 Top SKU 变化。</p>"
+            "<p class=\"promo-compare-copy\">按档期筛选，跨月活动在两个自然月均可查到。</p>"
         ].join("");
-    }
-
-    function sumChannelMetrics(resolver) {
-        return CONFIG.channels.reduce((totals, channel) => {
-            const metrics = resolver(channel) || {};
-            totals.qty += Number(metrics.qty) || 0;
-            totals.sales += Number(metrics.sales) || 0;
-            return totals;
-        }, { qty: 0, sales: 0 });
-    }
-
-    function buildNatmSummary() {
-        const actual2024 = sumChannelMetrics(channel => {
-            const dashboard = state.dashboards[channel.key];
-            return dashboard ? dashboard.yearlyTotals[2024] : null;
-        });
-        const actual2025 = sumChannelMetrics(channel => {
-            const dashboard = state.dashboards[channel.key];
-            return dashboard ? dashboard.yearlyTotals[2025] : null;
-        });
-        const target2026 = sumChannelMetrics(channel => CONFIG.channelTargets[channel.key]);
-
-        return {
-            actual2024: actual2024,
-            actual2025: actual2025,
-            target2026: target2026,
-            qtyYoY2025: calculateGrowth(actual2025.qty, actual2024.qty),
-            salesYoY2025: calculateGrowth(actual2025.sales, actual2024.sales),
-            qtyTargetGrowth: calculateGrowth(target2026.qty, actual2025.qty),
-            salesTargetGrowth: calculateGrowth(target2026.sales, actual2025.sales)
-        };
-    }
-
-    function renderNatmSummaryPanel() {
-        if (!els.natmSummaryGrid) {
-            return;
-        }
-        if (!Object.keys(state.dashboards).length) {
-            els.natmSummaryGrid.innerHTML = "";
-            return;
-        }
-
-        const summary = buildNatmSummary();
-        const cards = [
-            {
-                eyebrow: "2024 Actual",
-                title: "2024 NATM 总盘子",
-                pairs: [
-                    { label: "总销量", value: formatNumber(summary.actual2024.qty) },
-                    { label: "总销售额", value: formatCurrency(summary.actual2024.sales) }
-                ],
-                meta: ["四个渠道全年实际表现"]
-            },
-            {
-                eyebrow: "2025 Actual",
-                title: "2025 NATM 总盘子",
-                pairs: [
-                    { label: "总销量", value: formatNumber(summary.actual2025.qty) },
-                    { label: "总销售额", value: formatCurrency(summary.actual2025.sales) }
-                ],
-                meta: [
-                    "销量同比 " + formatPercent(summary.qtyYoY2025, false),
-                    "销售额同比 " + formatPercent(summary.salesYoY2025, false)
-                ]
-            },
-            {
-                eyebrow: "2026 Target",
-                title: "2026 NATM 目标",
-                pairs: [
-                    { label: "目标销量", value: formatNumber(summary.target2026.qty) },
-                    { label: "目标销售额", value: formatCurrency(summary.target2026.sales) }
-                ],
-                meta: [
-                    "目标销量同比 " + formatPercent(summary.qtyTargetGrowth, false) + " vs 2025",
-                    "目标销售额同比 " + formatPercent(summary.salesTargetGrowth, false) + " vs 2025"
-                ]
-            },
-            {
-                eyebrow: "Goal Range",
-                title: "2026 目标口径",
-                pairs: [
-                    { label: "统一原则", value: "至少 +30%" },
-                    { label: "标准 / 挑战", value: "+40% / +50%+" }
-                ],
-                meta: [CONFIG.growthGoalText]
-            }
-        ];
-
-        els.natmSummaryGrid.innerHTML = cards.map(card => {
-            return [
-                "<article class=\"summary-total-card\">",
-                "<p class=\"summary-total-eyebrow\">" + escapeHtml(card.eyebrow) + "</p>",
-                "<h4 class=\"summary-total-title\">" + escapeHtml(card.title) + "</h4>",
-                "<div class=\"summary-total-pairs\">",
-                card.pairs.map(pair => {
-                    return [
-                        "<div class=\"summary-total-pair\">",
-                        "<span>" + escapeHtml(pair.label) + "</span>",
-                        "<strong>" + escapeHtml(pair.value) + "</strong>",
-                        "</div>"
-                    ].join("");
-                }).join(""),
-                "</div>",
-                "<div class=\"summary-total-meta\">",
-                card.meta.map(item => "<span>" + escapeHtml(item) + "</span>").join(""),
-                "</div>",
-                "</article>"
-            ].join("");
-        }).join("");
     }
 
     function renderBusinessDetailPanel(channel, profile, dashboard) {
@@ -3454,12 +3196,12 @@
             "<details class=\"business-detail-item\" id=\"business-detail-" + escapeHtml(channel.key) + "\"" + (state.activeChannelKey === channel.key ? " open" : "") + " style=\"" + channelStyle(channel) + "\">",
             "<summary class=\"business-detail-summary\">",
             "<div class=\"business-detail-title\"><strong>" + escapeHtml(profile.displayName || channel.label) + "</strong><span class=\"channel-chip\">Detail</span></div>",
-            "<div class=\"business-detail-meta\"><span>门店 " + escapeHtml(profile.storeSummary || "—") + "</span><span>卖出SKU " + formatNumber(productMix.items.length) + "</span><span>销售额 " + formatCurrency(productMix.totalSales) + "</span></div>",
+            "<div class=\"business-detail-meta\"><span>门店 " + escapeHtml(profile.storeSummary || "—") + "</span><span>动销 SKU " + formatNumber(productMix.items.length) + "</span><span>2026 累计 " + formatCurrency(dashboard.yearlyTotals[2026].sales) + "</span></div>",
             "</summary>",
             "<div class=\"business-detail-body\">",
             "<div class=\"business-detail-grid\">",
             "<article class=\"profile-card\">",
-            "<div class=\"profile-card-head\"><div><h4 class=\"profile-card-title\">" + escapeHtml(profile.displayName || channel.label) + "</h4><p class=\"profile-card-sub\">最新月份 " + escapeHtml(dashboard.latestMonthKey) + " · 2026 YTD " + formatCurrency(dashboard.samePeriodByYear[2026].sales) + "</p></div><span class=\"channel-chip\">NATM</span></div>",
+            "<div class=\"profile-card-head\"><div><h4 class=\"profile-card-title\">" + escapeHtml(profile.displayName || channel.label) + "</h4><p class=\"profile-card-sub\">累计至 " + escapeHtml(dashboard.latestMonthKey) + " · 2026 YTD " + formatCurrency(dashboard.samePeriodByYear[2026].sales) + "</p></div><span class=\"channel-chip\">NATM</span></div>",
             "<div class=\"profile-block\">",
             "<p class=\"profile-label\">门店网络</p>",
             renderStoreFootprint(profile),
@@ -3485,8 +3227,8 @@
             "</article>",
             "<article class=\"profile-card\">",
             "<div class=\"profile-block\">",
-            "<p class=\"profile-label\">当前POP产品情况</p>",
-            "<p class=\"profile-copy\"><strong>POP形式：</strong>" + escapeHtml(profile.popFormatLabel || profile.popSize) + "</p>",
+            "<p class=\"profile-label\">当前 POP 产品情况</p>",
+            "<p class=\"profile-copy\"><strong>POP形式：</strong>" + escapeHtml(profile.popFormatLabel) + "</p>",
             renderPopStatusNote(profile),
             "<div class=\"profile-tag-list\">" + renderProfileTags(profile.popSkus) + "</div>",
             renderPopVisual(profile),
@@ -3496,12 +3238,12 @@
             "<div class=\"profile-block\">",
             "<p class=\"profile-label\">产品结构概览</p>",
             "<div class=\"business-metric-grid\">",
-            renderBusinessMetricCard("卖出SKU", String(productMix.items.length)),
+            renderBusinessMetricCard("动销 SKU", String(productMix.items.length)),
             renderBusinessMetricCard("POP覆盖", profile.popSkus.length ? (String(popInSales.length) + "/" + String(profile.popSkus.length)) : "无POP"),
             renderBusinessMetricCard("累计销量", formatNumber(productMix.totalQty)),
             renderBusinessMetricCard("销售额", formatCurrency(productMix.totalSales)),
             "</div>",
-            "<p class=\"profile-mix-note\">统计口径：2025-09 至 " + escapeHtml(dashboard.latestMonthKey) + "。 " + popCoverageText + "</p>",
+            "<p class=\"profile-mix-note\">统计口径：" + CONFIG.structureStartMonth + " 至 " + escapeHtml(dashboard.latestMonthKey) + "。 " + popCoverageText + "</p>",
             renderBusinessRankTable(productMix.items, popSkuSet),
             "</div>",
             "</article>",
@@ -3516,11 +3258,6 @@
             return;
         }
         const activeChannel = getChannelConfig(state.activeChannelKey);
-        const marketingTimeline = [
-            { date: "Now", title: "POP 更新计划已建", text: "已把 6/4 替换动作与目标 POP 组合整理进页面。" },
-            { date: "Next", title: "营销事件待补充", text: "后续补充每个渠道的营销动作、节奏与资源需求。" },
-            { date: "Q3", title: "八月计划待确认", text: "预留给新品节奏、活动节点和后续 POP 调整。" }
-        ];
         const progressTimeline = [
             { date: "NFM", title: "推进七八月 POP 快闪店机会", text: "目前交由 Kristen 策划、Raymond 辅助推进，建议把快闪店展示与新品切换节奏一起对齐。", status: "进行中", owner: "Kristen / Raymond", priority: "高优先级" },
             { date: "NFM", title: "4月已上 T921", text: "NFM 当前 POP 结构已在 4 月完成 T920 -> T921 的切换，后续重点看 sell-through 与顾客反馈。", status: "已完成", owner: "POP Update", priority: "已落地" },
@@ -3535,469 +3272,191 @@
             { date: "RCW", title: "尝试整合 POP 形式", text: "目前是 4 台分散的 POP，后续可争取整合为 1 台 90cm POP。", status: "推进中", owner: "POP Upgrade", priority: "中高" },
             { date: "ALL", title: "OpenRun Air 2 已完成小型 CE 店提需", text: "OpenFit Air 2 与 OpenRun Air 2 均已完成提需，其中 OpenRun Air 2 已归类在小型 CE 店；下一步跟进样品到手、buyer 对接和送样动作。", status: "已提需", owner: "Samples", priority: "中优先级" }
         ];
-        const meetingTimeline = [
-            { date: "TBD", title: "会议历史待补充", text: "后续可按时间沉淀会议纪要、决议和责任事项。" }
-        ];
-        const activeProgressItems = progressTimeline.filter(item => {
-            const itemDate = String(item.date).toLowerCase();
-            return itemDate === String(activeChannel.label).toLowerCase() || itemDate === "all";
-        });
-        const activeHighPriorityCount = activeProgressItems.filter(item => String(item.priority || "").includes("高")).length;
-        const activePendingCount = activeProgressItems.filter(item => /待/.test(String(item.status || ""))).length;
-        const activeOwnerSummary = Array.from(new Set(activeProgressItems.map(item => item.owner).filter(Boolean))).join(" / ") || "待补充";
-
+        const activeProgressItems = progressTimeline.filter(item => matchesChannel(item.date));
         els.executionGrid.innerHTML = [
-            "<article class=\"info-card\">",
-            "<div class=\"info-card-head\"><div><p class=\"info-kicker\">营销推进</p><h3 class=\"info-card-title\">营销事件时间线</h3><p class=\"info-card-copy\">改成时间线视图，后续加活动时会比普通卡片更直观。</p></div><span class=\"info-badge\">Timeline</span></div>",
-            "<div class=\"timeline-list\">",
-            marketingTimeline.map(item => {
-                return "<div class=\"timeline-item\"><span class=\"timeline-date\">" + escapeHtml(item.date) + "</span><div class=\"timeline-body\"><strong>" + escapeHtml(item.title) + "</strong>" + renderProgressMeta(item) + "<span>" + escapeHtml(item.text) + "</span></div></div>";
-            }).join(""),
-            "</div>",
-            "</article>",
             "<article class=\"info-card execution-card-wide\">",
-            "<div class=\"info-card-head\"><div><p class=\"info-kicker\">推进状态</p><h3 class=\"info-card-title\">当前进度 · " + escapeHtml(activeChannel.label) + "</h3><p class=\"info-card-copy\">这里会跟随当前分析渠道联动，切换渠道卡后只看该渠道的业务推进。</p></div><span class=\"info-badge\">Progress</span></div>",
+            "<div class=\"info-card-head\"><div><p class=\"info-kicker\">推进状态</p><h3 class=\"info-card-title\">渠道进度 · " + escapeHtml(activeChannel.label) + "</h3><p class=\"info-card-copy\">历史业务记录，当前待办以任务列表为准。</p></div><span class=\"info-badge\">Progress</span></div>",
             "<div class=\"timeline-list\">",
             activeProgressItems.length ? activeProgressItems.map(item => {
                 return "<div class=\"timeline-item\"><span class=\"timeline-date\">" + escapeHtml(item.date) + "</span><div class=\"timeline-body\"><strong>" + escapeHtml(item.title) + "</strong>" + renderProgressMeta(item) + "<span>" + escapeHtml(item.text) + "</span></div></div>";
             }).join("") : "<p class=\"placeholder-copy\">" + escapeHtml(activeChannel.label) + " 当前暂未补充业务推进内容。</p>",
             "</div>",
-            "</article>",
-            "<article class=\"info-card execution-card-wide\">",
-            "<div class=\"info-card-head\"><div><p class=\"info-kicker\">当前分析渠道</p><h3 class=\"info-card-title\">推进摘要 · " + escapeHtml(activeChannel.label) + "</h3><p class=\"info-card-copy\">把当前分析渠道的推进重点、待办密度和 owner 集中显示，方便你在一个屏幕内判断优先级。</p></div><span class=\"info-badge\">Linked</span></div>",
-            "<div class=\"business-metric-grid mix-watch-grid\">",
-            renderMixWatchCard("推进事项", formatNumber(activeProgressItems.length), "当前分析渠道正在跟进的业务动作数量"),
-            renderMixWatchCard("高优先级", formatNumber(activeHighPriorityCount), "优先级标记里包含“高”的事项"),
-            renderMixWatchCard("待处理", formatNumber(activePendingCount), "当前状态里带“待”的事项"),
-            renderMixWatchCard("关键 Owner", activeOwnerSummary, "切换渠道后这里会同步更新"),
-            "</div>",
-            "</article>",
-            "<article class=\"info-card\">",
-            "<div class=\"info-card-head\"><div><p class=\"info-kicker\">会议沉淀</p><h3 class=\"info-card-title\">会议历史</h3><p class=\"info-card-copy\">先预留会议记录入口，后续可以直接追加会议纪要与 follow-up。</p></div><span class=\"info-badge\">Notes</span></div>",
-            "<div class=\"timeline-list\">",
-            meetingTimeline.map(item => {
-                return "<div class=\"timeline-item\"><span class=\"timeline-date\">" + escapeHtml(item.date) + "</span><div class=\"timeline-body\"><strong>" + escapeHtml(item.title) + "</strong><span>" + escapeHtml(item.text) + "</span></div></div>";
-            }).join(""),
-            "</div>",
             "</article>"
         ].join("");
     }
 
-    function renderStaticSections() {
-        renderTopActionGrid();
-        renderFullProductMixPanel();
-        renderPopPlanPanel();
-        renderLaunchPlanPanel();
-        renderBusinessSupportGrid();
-        renderChannelStrategyGrid();
-        renderExecutionGrid();
-        renderPromoCalendarPanel();
+    function progressBar(ratio, color) {
+        const width = Number.isFinite(ratio) ? Math.max(0, Math.min(100, ratio * 100)) : 0;
+        return '<span class="track"><i style="width:' + width + '%;background:' + color + '"></i></span>';
     }
 
-    function renderBusinessOverview() {
-        if (!els.businessOverviewGrid) {
-            return;
-        }
-        els.businessOverviewGrid.innerHTML = [
-            "<article class=\"info-card business-summary-card\">",
-            "<div class=\"info-card-head\"><div><p class=\"info-kicker\">Overview</p><h3 class=\"info-card-title\">渠道总表</h3><p class=\"info-card-copy\">先用总表快速横向比，再展开单渠道详情看具体商务、POP 和产品结构；销量、销售额和单店单月均按 2026 YTD 口径计算。</p></div><span class=\"info-badge\">Summary</span></div>",
-            "<div class=\"table-wrap\">",
-            "<table class=\"business-summary-table\">",
-            "<thead><tr><th>渠道</th><th>门店</th><th>商务摘要</th><th>POP形式</th><th>2026卖出SKU</th><th>2026累积销量</th><th>2026累积销售额</th><th>单店单月销量</th><th>单店单月销售额</th><th>详情</th></tr></thead>",
-            "<tbody>",
-            CONFIG.channels.map(channel => {
-                const profile = CONFIG.channelProfiles[channel.key];
-                const dashboard = state.dashboards[channel.key];
-                const coveredMonths = Math.max(1, dashboard.latestMonthNumber || 1);
-                const ytd2026 = dashboard.samePeriodByYear[2026];
-                const ytdSkuCount = countSoldSkusForMonths(dashboard.skuMonthly, dashboard.samePeriodKeys[2026]);
-                const storeMonthlyQty = storeMonthlyMetric(ytd2026.qty, channel.key, coveredMonths);
-                const storeMonthlySales = storeMonthlyMetric(ytd2026.sales, channel.key, coveredMonths);
-                return [
-                    "<tr style=\"" + channelStyle(channel) + "\">",
-                    "<td><strong>" + escapeHtml(profile.displayName || channel.label) + "</strong><div class=\"table-subcopy\">最新月份 " + escapeHtml(dashboard.latestMonthKey) + "</div></td>",
-                    "<td>" + escapeHtml(profile.storeSummary || "—") + "</td>",
-                    "<td>" + escapeHtml(joinBusinessTags(profile.businessTags)) + "<div class=\"table-subcopy\">" + escapeHtml(firstContactLine(profile.buyer)) + "</div></td>",
-                    "<td>" + escapeHtml(profile.popFormatLabel || profile.popSize) + "</td>",
-                    "<td>" + formatNumber(ytdSkuCount) + "</td>",
-                    "<td>" + formatNumber(ytd2026.qty) + "</td>",
-                    "<td>" + formatCurrency(ytd2026.sales) + "</td>",
-                    "<td>" + formatNumber(storeMonthlyQty, 1) + "</td>",
-                    "<td>" + formatCurrency(storeMonthlySales, 1) + "</td>",
-                    "<td><button class=\"business-detail-btn\" type=\"button\" data-business-channel=\"" + escapeHtml(channel.key) + "\">查看</button></td>",
-                    "</tr>"
-                ].join("");
-            }).join(""),
-            "</tbody></table></div></article>",
-            "<div class=\"business-detail-accordion\">",
-            CONFIG.channels.map(channel => {
-                const profile = CONFIG.channelProfiles[channel.key];
-                const dashboard = state.dashboards[channel.key];
-                return renderBusinessDetailPanel(channel, profile, dashboard);
-            }).join(""),
-            "</div>"
-        ].join("");
+    function renderKpis(dashboard) {
+        const target = getTarget(dashboard.channel.key);
+        const actual = dashboard.yearlyTotals[2026];
+        const prior = dashboard.samePeriodByYear[2025];
+        const metrics = ["sales", "qty"];
+        const actualTiles = metrics.map(metric => {
+            const name = metric === "qty" ? "销量" : "销售额";
+            return '<div class="stat"><span>累计' + name + '</span><strong>' + metricValue(metric, actual[metric]) +
+                '</strong><div>同比 ' + renderDelta(calculateGrowth(actual[metric], prior[metric])) +
+                '<small>去年同期 ' + metricValue(metric, prior[metric]) + '</small></div></div>';
+        });
+        const goals = metrics.map(metric => {
+            const name = metric === "qty" ? "销量" : "销售额";
+            const gap = target[metric] - actual[metric];
+            const ratio = actual[metric] / target[metric];
+            return '<div class="stat goal"><span>' + name + '达成率</span><strong>' + percentage(ratio) +
+                '</strong>' + progressBar(ratio, metric === "sales" ? "#128578" : "#4476bf") +
+                '<div>目标 ' + metricValue(metric, target[metric]) + '<small>' + (gap < 0 ? "超出 " : "还差 ") +
+                metricValue(metric, Math.abs(gap)) + '</small></div></div>';
+        });
+        els.kpiGrid.innerHTML = actualTiles.concat(goals).join("");
     }
 
-    function renderChannelOverview() {
-        els.channelOverviewGrid.innerHTML = CONFIG.channels.map(channel => {
-            const dashboard = state.dashboards[channel.key];
-            if (!dashboard) {
-                return "";
-            }
-            const ytdSalesYoY = calculateGrowth(dashboard.samePeriodByYear[2026].sales, dashboard.samePeriodByYear[2025].sales);
-            const activeClass = state.activeChannelKey === channel.key ? " active" : "";
-            return [
-                "<article class=\"channel-card" + activeClass + "\" data-channel=\"" + channel.key + "\" style=\"" + channelStyle(channel) + "\">",
-                "<div class=\"channel-card-head\">",
-                "<div>",
-                "<p class=\"channel-card-title\">" + channel.label + "</p>",
-                "<p class=\"channel-card-caption\">2026 YTD Sales</p>",
-                "</div>",
-                "<span class=\"channel-chip\">NATM</span>",
-                "</div>",
-                "<div class=\"channel-card-kpi\">" + formatCurrency(dashboard.samePeriodByYear[2026].sales) + "</div>",
-                "<div class=\"channel-card-meta\">",
-                "<span>2026 YTD 销量 " + formatNumber(dashboard.samePeriodByYear[2026].qty) + "</span>",
-                renderDelta(ytdSalesYoY),
-                "</div>",
-                "<div class=\"channel-card-foot\">",
-                "<span>最新月份 " + dashboard.latestMonthKey + "</span>",
-                "<strong>" + formatCurrency(dashboard.latestMonth.sales) + "</strong>",
-                "</div>",
-                "</article>"
-            ].join("");
-        }).join("");
+    function renderLeaders(dashboard, metric) {
+        const items = dashboard.baseSkus.filter(isBaseProductSku).map(sku => ({
+            sku, value: sumMetrics(dashboard.skuMonthly[sku], dashboard.yearKeys[2026])[metric]
+        })).filter(item => item.value > 0).sort((a, b) => b.value - a.value).slice(0, 5);
+        const total = dashboard.yearlyTotals[2026][metric];
+        byId("rankTitle").textContent = (metric === "qty" ? "销量" : "销售额") + "前五 SKU";
+        byId("leaders").innerHTML = items.map(item => {
+            const share = total > 0 ? item.value / total : null;
+            return '<a href="#skuTrendSection" data-detail="' + escapeHtml(item.sku) + '" data-metric="' + metric +
+                '"><b>' + escapeHtml(item.sku) + '</b>' + progressBar(item.value / items[0].value, dashboard.channel.accent) +
+                '<span>' + metricValue(metric, item.value) + '</span><strong>' + percentage(share) + '</strong></a>';
+        }).join("") || "所选期间暂无商品销售";
+    }
+
+    function renderHomeTrend(dashboard, metric) {
+        const chart = state.charts.homeTrend ||= echarts.init(byId("homeTrend"));
+        const color = dashboard.channel.accent;
+        const years = [2026, 2025];
+        const months = dashboard.samePeriodKeys[2026];
+        byId("trendKey").innerHTML = '<span style="--swatch:' + color + '">2026 年</span><span>2025 年同期</span>';
+        chart.setOption({
+            animationDuration: 350,
+            grid: { left: 4, right: 12, top: 18, bottom: 6, containLabel: true },
+            tooltip: {
+                trigger: "axis", confine: true,
+                valueFormatter: value => metricValue(metric, value)
+            },
+            xAxis: {
+                type: "category", data: months.map(key => Number(key.slice(-2)) + "月"),
+                axisLine: { show: false }, axisTick: { show: false },
+                axisLabel: { color: CONFIG.colors.muted, margin: 13 }
+            },
+            yAxis: {
+                type: "value", splitNumber: 4,
+                axisLabel: { color: CONFIG.colors.muted, formatter: value => metricValue(metric, value) },
+                splitLine: { lineStyle: { color: "#e7edee", type: "dashed" } }
+            },
+            series: years.map((year, index) => ({
+                name: year + " 年", type: "line", symbol: "circle", symbolSize: index ? 5 : 7,
+                itemStyle: { color: index ? "#9dacc4" : color, borderWidth: 1.5, borderColor: "#fff" },
+                lineStyle: { width: index ? 2 : 3, type: index ? "dashed" : "solid" },
+                areaStyle: index ? undefined : {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: hexToRgba(color, 0.26) }, { offset: 1, color: hexToRgba(color, 0.01) }
+                    ])
+                },
+                data: dashboard.samePeriodKeys[year].map(key => {
+                    if (!dashboard.reported.has(key)) return null;
+                    const value = dashboard.monthlyTotals[key][metric];
+                    return metric === "sales" ? Math.round(value * 100) / 100 : value;
+                })
+            }))
+        }, true);
+    }
+
+    function tableMarkup(labels, rows) {
+        return "<thead><tr>" + labels.map(label => "<th scope=\"col\">" + label + "</th>").join("") +
+            "</tr></thead><tbody>" + rows.join("") + "</tbody>";
     }
 
     function renderChannelComparison() {
         const metric = state.compareMetric;
-        const categories = ["2024", "2025", "2026 YTD"];
-
-        if (!state.charts.channelCompare) {
-            state.charts.channelCompare = echarts.init(document.getElementById("channelCompareChart"));
-        }
-
-        state.charts.channelCompare.setOption({
-            animationDuration: 500,
-            tooltip: {
-                trigger: "axis"
-            },
-            legend: {
-                top: 0,
-                textStyle: { color: CONFIG.colors.muted }
-            },
-            grid: { left: 56, right: 24, top: 44, bottom: 42 },
-            xAxis: {
-                type: "category",
-                data: categories,
-                axisLine: { lineStyle: { color: "rgba(23,32,51,0.15)" } },
-                axisLabel: { color: CONFIG.colors.muted }
-            },
-            yAxis: {
-                type: "value",
-                axisLabel: {
-                    color: CONFIG.colors.muted,
-                    formatter: function(value) {
-                        return metric === "sales" ? formatCurrency(value, 0) : formatNumber(value);
-                    }
-                },
-                splitLine: { lineStyle: { color: "rgba(23,32,51,0.08)" } }
-            },
-            series: CONFIG.channels.map(channel => {
-                const dashboard = state.dashboards[channel.key];
-                return {
-                    name: channel.label,
-                    type: "bar",
-                    barMaxWidth: 24,
-                    itemStyle: {
-                        color: channel.accent,
-                        borderRadius: [10, 10, 0, 0]
-                    },
-                    data: [
-                        dashboard.yearlyTotals[2024][metric],
-                        dashboard.yearlyTotals[2025][metric],
-                        dashboard.samePeriodByYear[2026][metric]
-                    ]
-                };
-            })
+        const metricName = metric === "qty" ? "销量" : "销售额";
+        const isYear = state.summaryMode === "year";
+        const isStore = state.summaryMode === "store";
+        const headings = isYear
+            ? ["渠道", "2024 全年", "2025 全年", "2025 同比", "2026 目标", "目标同比", "2025 同期", "2026 累计", "累计同比"]
+            : isStore
+                ? ["渠道", "在售门店", "累计销量", "单店单月销量", "累计销售额", "单店单月销售额", "动销 SKU"]
+                : ["渠道", "已录入至", "累计" + metricName, "同比", "年度目标", "达成率", "距目标", getActiveDashboard().latestMonthKey + " " + metricName];
+        const rows = CONFIG.channels.map(channel => {
+            const dashboard = state.dashboards[channel.key];
+            const key = channel.key;
+            const target = getTarget(key)[metric];
+            const label = '<button data-choose="' + key + '" aria-pressed="' + (key === state.activeChannelKey) + '"><i></i>' + channel.label + '</button>';
+            const start = '<tr style="' + channelStyle(channel) + '" class="' + (key === state.activeChannelKey ? "selected" : "") + '"><td>' + label + '</td>';
+            if (!dashboard) return start + '<td colspan="' + (headings.length - 1) + '">读取失败</td></tr>';
+            const prior = dashboard.samePeriodByYear[2025][metric];
+            const [old, previous, current] = CONFIG.focusYears.map(year => dashboard.yearlyTotals[year][metric]);
+            const actual = dashboard.yearlyTotals[2026];
+            const months = dashboard.latestMonthNumber;
+            const fmt = value => metricValue(metric, value);
+            const ratio = current / target;
+            const cells = isYear
+                ? [fmt(old), fmt(previous), renderDelta(calculateGrowth(previous, old)), fmt(target),
+                    renderDelta(calculateGrowth(target, previous)), fmt(prior), fmt(current), renderDelta(calculateGrowth(current, prior))]
+                : isStore
+                    ? [CONFIG.storeCounts[key], formatNumber(actual.qty), formatNumber(storeMonthlyMetric(actual.qty, key, months), 1),
+                        formatCurrency(actual.sales), formatCurrency(storeMonthlyMetric(actual.sales, key, months), 1),
+                        countSoldSkusForMonths(dashboard.skuMonthly, dashboard.yearKeys[2026])]
+                    : [state.latest[key], '<b>' + fmt(current) + '</b>', renderDelta(calculateGrowth(current, prior)), fmt(target),
+                        '<div class="progress">' + progressBar(ratio, channel.accent) + percentage(ratio) + '</div>',
+                        current > target ? "超出 " + fmt(current - target) : fmt(target - current),
+                        dashboard.reported.has(dashboard.latestMonthKey) ? fmt(dashboard.latestMonth[metric]) : "—"];
+            return start + cells.map(value => "<td>" + value + "</td>").join("") + "</tr>";
         });
-
-        renderNatmSummaryPanel();
-
-        els.channelSummaryBody.innerHTML = CONFIG.channels.map(channel => {
-            const dashboard = state.dashboards[channel.key];
-            const target2026 = CONFIG.channelTargets[channel.key] || { qty: 0, sales: 0 };
-            const annualQtyYoY2025 = calculateGrowth(dashboard.yearlyTotals[2025].qty, dashboard.yearlyTotals[2024].qty);
-            const annualSalesYoY2025 = calculateGrowth(dashboard.yearlyTotals[2025].sales, dashboard.yearlyTotals[2024].sales);
-            const targetQtyYoY2026 = calculateGrowth(target2026.qty, dashboard.yearlyTotals[2025].qty);
-            const targetSalesYoY2026 = calculateGrowth(target2026.sales, dashboard.yearlyTotals[2025].sales);
-            const ytdQtyYoY2026 = calculateGrowth(dashboard.samePeriodByYear[2026].qty, dashboard.samePeriodByYear[2025].qty);
-            const ytdSalesYoY2026 = calculateGrowth(dashboard.samePeriodByYear[2026].sales, dashboard.samePeriodByYear[2025].sales);
-            const coveredMonths = Math.max(1, dashboard.latestMonthNumber || 1);
-            const storeMonthlyQty = storeMonthlyMetric(dashboard.samePeriodByYear[2026].qty, channel.key, coveredMonths);
-            const storeMonthlySales = storeMonthlyMetric(dashboard.samePeriodByYear[2026].sales, channel.key, coveredMonths);
-            return [
-                "<tr>",
-                "<td><strong>" + channel.label + "</strong></td>",
-                "<td>" + formatNumber(dashboard.yearlyTotals[2024].qty) + "</td>",
-                "<td>" + formatCurrency(dashboard.yearlyTotals[2024].sales) + "</td>",
-                "<td>" + formatNumber(dashboard.yearlyTotals[2025].qty) + "</td>",
-                "<td>" + formatCurrency(dashboard.yearlyTotals[2025].sales) + "</td>",
-                "<td>" + renderDelta(annualQtyYoY2025) + "</td>",
-                "<td>" + renderDelta(annualSalesYoY2025) + "</td>",
-                "<td>" + formatNumber(target2026.qty) + "</td>",
-                "<td>" + formatCurrency(target2026.sales) + "</td>",
-                "<td>" + renderDelta(targetQtyYoY2026) + "</td>",
-                "<td>" + renderDelta(targetSalesYoY2026) + "</td>",
-                "<td>" + formatNumber(dashboard.samePeriodByYear[2026].qty) + "</td>",
-                "<td>" + formatCurrency(dashboard.samePeriodByYear[2026].sales) + "</td>",
-                "<td>" + formatNumber(storeMonthlyQty, 1) + "</td>",
-                "<td>" + formatCurrency(storeMonthlySales, 1) + "</td>",
-                "<td>" + renderDelta(ytdQtyYoY2026) + "</td>",
-                "<td>" + renderDelta(ytdSalesYoY2026) + "</td>",
-                "<td>" + dashboard.latestMonthKey + "<br>" + formatCurrency(dashboard.latestMonth.sales) + "</td>",
-                "</tr>"
-            ].join("");
-        }).join("");
+        byId("channelSummaryTable").innerHTML = tableMarkup(headings, rows);
+        byId("summaryTitle").textContent = isStore ? "单店效率" : (isYear ? "渠道年度对比" : "渠道达成进度");
+        byId("summaryMetricToggle").hidden = isStore;
+        byId("summaryNote").textContent = isStore
+            ? "按所选期间累计值 ÷ 在售门店数 ÷ 累计自然月数计算。NFM 按 3 家在售门店计算。"
+            : isYear ? "目标同比以 2025 全年为基数，累计同比以 2025 同期为基数。"
+                : "点击渠道名称切换分析范围。同比按相同月份计算，达成率按全年目标计算。";
     }
 
-    function renderChannelTabs() {
-        els.channelTabs.innerHTML = CONFIG.channels.map(channel => {
-            const dashboard = state.dashboards[channel.key];
-            const activeClass = state.activeChannelKey === channel.key ? " active" : "";
-            return [
-                "<button class=\"channel-tab" + activeClass + "\" data-channel=\"" + channel.key + "\" style=\"" + channelStyle(channel) + "\">",
-                "<span class=\"channel-tab-label\">" + channel.label + "</span>",
-                "<span class=\"channel-tab-meta\">2026 YTD " + formatCurrency(dashboard.samePeriodByYear[2026].sales) + "</span>",
-                "<span class=\"channel-tab-meta\">最新月份 " + dashboard.latestMonthKey + " · " + formatCurrency(dashboard.latestMonth.sales) + "</span>",
-                "</button>"
-            ].join("");
-        }).join("");
+    function renderOverview(dashboard) {
+        renderKpis(dashboard);
+        renderScopeNote(dashboard);
+        renderHomeTrend(dashboard, state.compareMetric);
+        renderLeaders(dashboard, state.compareMetric);
+        renderChannelComparison();
+        const tasks = visibleTodos().slice().sort((a, b) => getActionPriority(b.priority).rank - getActionPriority(a.priority).rank);
+        byId("taskPreview").innerHTML = tasks.slice(0, 3).map(item =>
+            '<button data-preview="' + escapeHtml(item.id) + '"><span>' + escapeHtml(item.channel || "通用") +
+            '</span><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.status || "待处理") +
+            '</small></button>').join("") || "当前范围内暂无待办";
     }
 
-    function renderSidebarChannelSwitch() {
-        if (!els.sidebarChannelSwitch) {
-            return;
-        }
-        els.sidebarChannelSwitch.innerHTML = CONFIG.channels.map(channel => {
-            const dashboard = state.dashboards[channel.key];
-            const activeClass = state.activeChannelKey === channel.key ? " active" : "";
-            const metaTop = dashboard
-                ? "2026 YTD " + formatCurrency(dashboard.samePeriodByYear[2026].sales)
-                : "Loading";
-            const metaBottom = dashboard
-                ? ("最新 " + dashboard.latestMonthKey + " · " + formatCurrency(dashboard.latestMonth.sales))
-                : "同步中";
-            return [
-                "<button class=\"sidebar-channel-btn" + activeClass + "\" type=\"button\" data-sidebar-channel=\"" + channel.key + "\" style=\"" + channelStyle(channel) + "\">",
-                "<span class=\"sidebar-channel-label\">" + escapeHtml(channel.label) + "</span>",
-                "<span class=\"sidebar-channel-meta\">" + escapeHtml(metaTop) + "</span>",
-                "<span class=\"sidebar-channel-meta\">" + escapeHtml(metaBottom) + "</span>",
-                "</button>"
-            ].join("");
-        }).join("");
-    }
-
-    function renderKpis(dashboard) {
-        const latestSalesMoM = calculateGrowth(dashboard.latestMonth.sales, dashboard.previousMonth.sales);
-        const latestSalesYoY = calculateGrowth(dashboard.latestMonth.sales, dashboard.latestMonthLastYear.sales);
-        const latestQtyMoM = calculateGrowth(dashboard.latestMonth.qty, dashboard.previousMonth.qty);
-        const latestQtyYoY = calculateGrowth(dashboard.latestMonth.qty, dashboard.latestMonthLastYear.qty);
-        const ytdSalesYoY = calculateGrowth(dashboard.samePeriodByYear[2026].sales, dashboard.samePeriodByYear[2025].sales);
-        const ytdQtyYoY = calculateGrowth(dashboard.samePeriodByYear[2026].qty, dashboard.samePeriodByYear[2025].qty);
-
-        els.kpiGrid.innerHTML = [
-            {
-                title: dashboard.channel.label + " 最新月销售额",
-                value: formatCurrency(dashboard.latestMonth.sales),
-                sub: [
-                    "<span>" + dashboard.latestMonthKey + "</span>",
-                    "<span>环比</span>",
-                    renderDelta(latestSalesMoM),
-                    "<span>同比</span>",
-                    renderDelta(latestSalesYoY)
-                ].join("")
-            },
-            {
-                title: dashboard.channel.label + " 最新月销量",
-                value: formatNumber(dashboard.latestMonth.qty),
-                sub: [
-                    "<span>" + dashboard.latestMonthKey + "</span>",
-                    "<span>环比</span>",
-                    renderDelta(latestQtyMoM),
-                    "<span>同比</span>",
-                    renderDelta(latestQtyYoY)
-                ].join("")
-            },
-            {
-                title: dashboard.channel.label + " 2026 YTD 销售额",
-                value: formatCurrency(dashboard.samePeriodByYear[2026].sales),
-                sub: [
-                    "<span>同期对比 2025</span>",
-                    renderDelta(ytdSalesYoY),
-                    "<span>2025 全年 " + formatCurrency(dashboard.yearlyTotals[2025].sales) + "</span>"
-                ].join("")
-            },
-            {
-                title: dashboard.channel.label + " 2026 YTD 销量",
-                value: formatNumber(dashboard.samePeriodByYear[2026].qty),
-                sub: [
-                    "<span>同期对比 2025</span>",
-                    renderDelta(ytdQtyYoY),
-                    "<span>2025 全年 " + formatNumber(dashboard.yearlyTotals[2025].qty) + "</span>"
-                ].join("")
-            }
-        ].map(card => {
-            return [
-                "<article class=\"kpi-card\">",
-                "<p class=\"kpi-label\">" + card.title + "</p>",
-                "<p class=\"kpi-value\">" + card.value + "</p>",
-                "<div class=\"kpi-sub\">" + card.sub + "</div>",
-                "</article>"
-            ].join("");
-        }).join("");
+    function renderAnnualBreakdown(dashboard) {
+        const rows = [2024, 2025].map(year => [year + " 全年", dashboard.yearlyTotals[year]]);
+        rows.push(["2025 同期", dashboard.samePeriodByYear[2025]], ["2026 累计", dashboard.yearlyTotals[2026]],
+            ["2026 目标", getTarget(dashboard.channel.key)]);
+        byId("annualBreakdown").innerHTML = "<table>" + tableMarkup(["期间", "销量", "销售额", "平均单价"], rows.map(([period, value]) =>
+            "<tr><td>" + period + "</td><td>" + formatNumber(value.qty) + "</td><td>" + formatCurrency(value.sales) +
+            "</td><td>" + (value.qty > 0 ? formatCurrency(value.sales / value.qty, 1) : "—") + "</td></tr>")) + "</table>";
     }
 
     function renderInsights(dashboard) {
-        const annualQtyYoY2025 = calculateGrowth(dashboard.yearlyTotals[2025].qty, dashboard.yearlyTotals[2024].qty);
-        const annualSalesYoY2025 = calculateGrowth(dashboard.yearlyTotals[2025].sales, dashboard.yearlyTotals[2024].sales);
-        const ytdQtyYoY2026 = calculateGrowth(dashboard.samePeriodByYear[2026].qty, dashboard.samePeriodByYear[2025].qty);
-        const ytdSalesYoY2026 = calculateGrowth(dashboard.samePeriodByYear[2026].sales, dashboard.samePeriodByYear[2025].sales);
-        const bestGrowthLine = dashboard.bestGrowthSku2026
-            ? dashboard.bestGrowthSku2026.sku + " 是 2026 同期销售额增速最强的 SKU，较 2025 同期" + describeGrowth(dashboard.bestGrowthSku2026.growth, "增长", "下滑") + "。"
-            : "当前缺少足够的可比基础，暂不输出 SKU 同期增速冠军。";
-
-        els.insightPanel.innerHTML = [
-            [
-                "<section class=\"insight-callout\">",
-                "<h3>" + dashboard.channel.label + " 年度节奏</h3>",
-                "<p>",
-                "2025 全年销量 " + formatNumber(dashboard.yearlyTotals[2025].qty) + "，销售额 " + formatCurrency(dashboard.yearlyTotals[2025].sales) + "。",
-                "相较 2024 年，销量" + describeGrowth(annualQtyYoY2025, "增长", "下滑") + "，销售额" + describeGrowth(annualSalesYoY2025, "增长", "下滑") + "。",
-                "</p>",
-                "</section>"
-            ].join(""),
-            [
-                "<section class=\"insight-callout\">",
-                "<h3>2026 YTD 进度</h3>",
-                "<p>",
-                "截至 " + dashboard.latestMonthKey + "，销量累计 " + formatNumber(dashboard.samePeriodByYear[2026].qty) + "，销售额累计 " + formatCurrency(dashboard.samePeriodByYear[2026].sales) + "。",
-                "对比 2025 同期，销量" + describeGrowth(ytdQtyYoY2026, "增长", "下滑") + "，销售额" + describeGrowth(ytdSalesYoY2026, "增长", "下滑") + "。",
-                "</p>",
-                "</section>"
-            ].join(""),
-            [
-                "<section class=\"insight-callout\">",
-                "<h3>SKU 聚焦</h3>",
-                "<p>",
-                "最新月份 " + dashboard.latestMonthKey + " 的销售额 Top SKU 为 " + dashboard.latestTopSku.sku + "，贡献 " + formatCurrency(dashboard.latestTopSku.sales) + "。",
-                "若看 2026 YTD，则当前领先 SKU 为 " + dashboard.ytdTopSku.sku + "，累计销售额 " + formatCurrency(dashboard.ytdTopSku.sales) + "。",
-                bestGrowthLine,
-                "</p>",
-                "</section>"
-            ].join("")
-        ].join("");
-    }
-
-    function renderYearSummary(dashboard) {
-        const annualQtyYoY2025 = calculateGrowth(dashboard.yearlyTotals[2025].qty, dashboard.yearlyTotals[2024].qty);
-        const annualSalesYoY2025 = calculateGrowth(dashboard.yearlyTotals[2025].sales, dashboard.yearlyTotals[2024].sales);
-        const ytdQtyYoY2026 = calculateGrowth(dashboard.samePeriodByYear[2026].qty, dashboard.samePeriodByYear[2025].qty);
-        const ytdSalesYoY2026 = calculateGrowth(dashboard.samePeriodByYear[2026].sales, dashboard.samePeriodByYear[2025].sales);
-
-        els.yearSummaryGrid.innerHTML = [
-            { label: "2024 全年销量", value: formatNumber(dashboard.yearlyTotals[2024].qty) },
-            { label: "2024 全年销售额", value: formatCurrency(dashboard.yearlyTotals[2024].sales) },
-            { label: "2025 全年销量", value: formatNumber(dashboard.yearlyTotals[2025].qty) },
-            { label: "2025 全年销售额", value: formatCurrency(dashboard.yearlyTotals[2025].sales) },
-            { label: "2025 全年同比", value: formatPercent(annualSalesYoY2025, false) + " / " + formatPercent(annualQtyYoY2025, false) },
-            { label: "2026 YTD 同期同比", value: formatPercent(ytdSalesYoY2026, false) + " / " + formatPercent(ytdQtyYoY2026, false) }
-        ].map(item => {
-            return [
-                "<article class=\"mini-card\">",
-                "<p class=\"mini-card-label\">" + item.label + "</p>",
-                "<p class=\"mini-card-value\">" + item.value + "</p>",
-                "</article>"
-            ].join("");
-        }).join("");
-
-        if (!state.charts.yearCompare) {
-            state.charts.yearCompare = echarts.init(document.getElementById("yearCompareChart"));
-        }
-
-        state.charts.yearCompare.setOption({
-            animationDuration: 500,
-            color: [dashboard.channel.accent, CONFIG.colors.sales],
-            tooltip: {
-                trigger: "axis"
-            },
-            legend: {
-                top: 0,
-                textStyle: { color: CONFIG.colors.muted }
-            },
-            grid: { left: 54, right: 54, top: 42, bottom: 40 },
-            xAxis: {
-                type: "category",
-                data: ["2024", "2025", "2026 YTD"],
-                axisLine: { lineStyle: { color: "rgba(23,32,51,0.15)" } },
-                axisLabel: { color: CONFIG.colors.muted }
-            },
-            yAxis: [
-                {
-                    type: "value",
-                    name: "销量",
-                    axisLabel: {
-                        color: CONFIG.colors.muted,
-                        formatter: function(value) {
-                            return formatNumber(value);
-                        }
-                    },
-                    splitLine: { lineStyle: { color: "rgba(23,32,51,0.08)" } }
-                },
-                {
-                    type: "value",
-                    name: "销售额",
-                    axisLabel: {
-                        color: CONFIG.colors.muted,
-                        formatter: function(value) {
-                            return formatCurrency(value, 0);
-                        }
-                    },
-                    splitLine: { show: false }
-                }
-            ],
-            series: [
-                {
-                    name: "销量",
-                    type: "bar",
-                    barMaxWidth: 34,
-                    itemStyle: {
-                        color: dashboard.channel.accent,
-                        borderRadius: [10, 10, 0, 0]
-                    },
-                    data: [
-                        dashboard.yearlyTotals[2024].qty,
-                        dashboard.yearlyTotals[2025].qty,
-                        dashboard.samePeriodByYear[2026].qty
-                    ]
-                },
-                {
-                    name: "销售额",
-                    type: "line",
-                    yAxisIndex: 1,
-                    smooth: true,
-                    symbolSize: 8,
-                    lineStyle: { width: 3, color: CONFIG.colors.sales },
-                    itemStyle: { color: CONFIG.colors.sales },
-                    data: [
-                        dashboard.yearlyTotals[2024].sales,
-                        dashboard.yearlyTotals[2025].sales,
-                        dashboard.samePeriodByYear[2026].sales
-                    ]
-                }
-            ]
-        });
+        const actual = dashboard.yearlyTotals[2026];
+        const prior = dashboard.samePeriodByYear[2025];
+        const peak = dashboard.monthlyRows.filter(row => row.monthKey.startsWith("2026-") && row.sales > 0)
+            .sort((a, b) => b.sales - a.sales)[0];
+        const lead = dashboard.ytdTopSku;
+        const items = [
+            [periodText(dashboard.latestMonthNumber) + "同比",
+                "销量 " + renderDelta(calculateGrowth(actual.qty, prior.qty)) + "　销售额 " +
+                renderDelta(calculateGrowth(actual.sales, prior.sales))],
+            ["销售额最高月", peak ? peak.monthKey + " · " + formatCurrency(peak.sales) +
+                " · " + formatNumber(peak.qty) + " 台" : "暂无正销售额月份"],
+            ["累计销售额第一", lead.sales > 0 ? escapeHtml(lead.sku) + " · " + formatCurrency(lead.sales) +
+                (actual.sales > 0 ? " · 占 " + percentage(lead.sales / actual.sales) : "") : "暂无正销售额商品"]
+        ];
+        els.insightPanel.innerHTML = items.map(([title, description]) =>
+            '<section class="insight-callout"><h3>' + title + '</h3><p>' + description + '</p></section>').join("");
     }
 
     function populateSkuSelector(dashboard) {
@@ -4006,7 +3465,7 @@
         state.selectedSkuByChannel[dashboard.channel.key] = nextSku;
 
         els.skuSelect.innerHTML = dashboard.baseSkus.map(sku => {
-            return "<option value=\"" + sku + "\">" + sku + "</option>";
+            return "<option value=\"" + escapeHtml(sku) + "\">" + escapeHtml(sku) + "</option>";
         }).join("");
 
         els.skuSelect.value = nextSku;
@@ -4014,131 +3473,87 @@
     }
 
     function renderMonthlyOverview(dashboard) {
-        if (!state.charts.monthlyOverview) {
-            state.charts.monthlyOverview = echarts.init(document.getElementById("monthlyOverviewChart"));
-        }
-
-        state.charts.monthlyOverview.setOption({
-            animationDuration: 500,
-            tooltip: {
-                trigger: "axis"
-            },
-            legend: {
-                top: 0,
-                textStyle: { color: CONFIG.colors.muted }
-            },
-            grid: { left: 58, right: 58, top: 78, bottom: 56 },
+        const year = byId("monthYear").value;
+        const months = dashboard.monthKeys.filter(key => key.startsWith(year));
+        const chart = state.charts.monthlyOverview ||= echarts.init(byId("monthlyOverviewChart"));
+        const capacity = Math.max(2, Math.floor((chart.getDom().clientWidth - 100) / 70));
+        const zoom = months.length > capacity;
+        const qtyColor = dashboard.channel.key === "abt" ? CONFIG.colors.qty : CONFIG.colors.sales;
+        const salesColor = dashboard.channel.accent;
+        const seriesValues = metric => months.map(key =>
+            dashboard.reported.has(key) ? dashboard.monthlyTotals[key][metric] : null);
+        chart.setOption({
+            animationDuration: 350,
+            tooltip: { trigger: "axis", confine: true },
+            legend: { top: 0, textStyle: { color: CONFIG.colors.muted } },
+            grid: { left: 6, right: 10, top: 60, bottom: zoom ? 48 : 10, containLabel: true },
+            dataZoom: zoom ? [{
+                type: "slider", startValue: months.length - capacity, endValue: months.length - 1,
+                bottom: 0, height: 20, zoomLock: true, brushSelect: false, showDetail: false,
+                borderColor: "transparent", fillerColor: "rgba(15,118,110,.15)"
+            }] : [],
             xAxis: {
-                type: "category",
-                data: dashboard.monthKeys,
-                axisLine: { lineStyle: { color: "rgba(23,32,51,0.15)" } },
-                axisLabel: { color: CONFIG.colors.muted, rotate: dashboard.monthKeys.length > 20 ? 38 : 0 }
+                type: "category", data: months, axisTick: { show: false },
+                axisLine: { lineStyle: { color: "#dce6e7" }, onZero: false },
+                axisLabel: {
+                    interval: 0, margin: 12, color: CONFIG.colors.muted, lineHeight: 19,
+                    rich: {
+                        amount: { color: salesColor, fontWeight: 600, fontSize: 12, lineHeight: 20 },
+                        units: { color: qtyColor, fontWeight: 600, fontSize: 12, lineHeight: 18 }
+                    },
+                    formatter: key => {
+                        const label = year ? Number(key.slice(-2)) + " 月" : key;
+                        if (!dashboard.reported.has(key)) return label + "\n—\n—";
+                        const total = dashboard.monthlyTotals[key];
+                        return label + "\n{amount|" + formatCurrency(total.sales) + "}\n{units|" + formatNumber(total.qty) + " 台}";
+                    }
+                }
             },
             yAxis: [
                 {
-                    type: "value",
-                    name: "销售额",
-                    axisLabel: {
-                        color: CONFIG.colors.muted,
-                        formatter: function(value) {
-                            return formatCurrency(value, 0);
-                        }
-                    },
-                    splitLine: { lineStyle: { color: "rgba(23,32,51,0.08)" } }
+                    type: "value", name: "销售额", splitNumber: 4,
+                    axisLabel: { color: CONFIG.colors.muted, formatter: formatCompactCurrency },
+                    splitLine: { lineStyle: { color: "#e5eded", type: "dashed" } }
                 },
                 {
-                    type: "value",
-                    name: "销量",
-                    axisLabel: {
-                        color: CONFIG.colors.muted,
-                        formatter: function(value) {
-                            return formatNumber(value);
-                        }
-                    },
+                    type: "value", name: "销量", splitNumber: 4,
+                    axisLabel: { color: CONFIG.colors.muted, formatter: value => formatNumber(value) },
                     splitLine: { show: false }
                 }
             ],
             series: [
                 {
-                    name: "销售额",
-                    type: "bar",
-                    barMaxWidth: 22,
-                    itemStyle: {
-                        color: dashboard.channel.accent,
-                        borderRadius: [8, 8, 0, 0]
-                    },
-                    label: {
-                        show: true,
-                        position: "top",
-                        distance: 6,
-                        color: dashboard.channel.accent,
-                        fontSize: 10,
-                        fontWeight: 700,
-                        formatter: function(params) {
-                            return formatCompactCurrency(params.value);
-                        }
-                    },
-                    data: dashboard.monthKeys.map(monthKey => dashboard.monthlyTotals[monthKey].sales)
+                    name: "销售额", type: "bar", barMaxWidth: 30,
+                    itemStyle: { color: salesColor, borderRadius: [5, 5, 0, 0] },
+                    tooltip: { valueFormatter: value => metricValue("sales", value) },
+                    data: seriesValues("sales")
                 },
                 {
-                    name: "销量",
-                    type: "line",
-                    yAxisIndex: 1,
-                    smooth: true,
-                    symbolSize: 7,
-                    lineStyle: { width: 3, color: CONFIG.colors.sales },
-                    itemStyle: { color: CONFIG.colors.sales },
-                    label: {
-                        show: true,
-                        position: "top",
-                        distance: 10,
-                        color: CONFIG.colors.sales,
-                        fontSize: 10,
-                        fontWeight: 700,
-                        formatter: function(params) {
-                            return formatCompactNumber(params.value);
-                        }
-                    },
-                    labelLayout: {
-                        hideOverlap: true
-                    },
-                    data: dashboard.monthKeys.map(monthKey => dashboard.monthlyTotals[monthKey].qty)
+                    name: "销量", type: "line", yAxisIndex: 1, symbolSize: 7,
+                    lineStyle: { width: 2.5, color: qtyColor }, itemStyle: { color: qtyColor },
+                    tooltip: { valueFormatter: value => metricValue("qty", value) },
+                    data: seriesValues("qty")
                 }
             ]
-        });
+        }, true);
 
-        els.monthlySummaryBody.innerHTML = dashboard.monthlyRows.map(row => {
+        els.monthlySummaryBody.innerHTML = dashboard.monthlyRows.filter(row => row.monthKey.startsWith(year)).reverse().map(row => {
+            if (!dashboard.reported.has(row.monthKey)) {
+                return '<tr><td>' + row.monthKey + '</td><td colspan="7">无进货记录</td></tr>';
+            }
             return [
                 "<tr>",
                 "<td>" + row.monthKey + "</td>",
-                "<td><span class=\"delta neutral\">待补充</span></td>",
                 "<td>" + formatNumber(row.qty) + "</td>",
                 "<td>" + formatCurrency(row.sales) + "</td>",
                 "<td>" + renderDelta(row.qtyMoM) + "</td>",
                 "<td>" + renderDelta(row.salesMoM) + "</td>",
                 "<td>" + renderDelta(row.qtyYoY) + "</td>",
                 "<td>" + renderDelta(row.salesYoY) + "</td>",
-                "<td>" + row.topSku.sku + " / " + formatCurrency(row.topSku.sales) + "</td>",
+                "<td>" + (row.topSku.sales > 0 ? escapeHtml(row.topSku.sku) + " / " + formatCurrency(row.topSku.sales) : "—") + "</td>",
                 "</tr>"
             ].join("");
         }).join("");
-    }
-
-    function renderSkuMatrix(dashboard) {
-        const metric = state.selectedMetric;
-        const headerCells = dashboard.monthKeys.map(monthKey => "<th>" + monthKey + "</th>").join("");
-        const bodyRows = dashboard.baseSkus.map(sku => {
-            const cells = dashboard.monthKeys.map(monthKey => {
-                const value = dashboard.skuMonthly[sku][monthKey][metric];
-                return "<td>" + (metric === "sales" ? formatCurrency(value) : formatNumber(value)) + "</td>";
-            }).join("");
-            return "<tr><td><strong>" + sku + "</strong></td>" + cells + "</tr>";
-        }).join("");
-
-        els.skuMatrixTable.innerHTML = [
-            "<thead><tr><th>SKU</th>" + headerCells + "</tr></thead>",
-            "<tbody>" + bodyRows + "</tbody>"
-        ].join("");
     }
 
     function getTrendableSkus(dashboard) {
@@ -4146,7 +3561,7 @@
     }
 
     function getSkuQtyTotal(dashboard, sku) {
-        return sumMetrics(dashboard.skuMonthly[sku], dashboard.monthKeys).qty;
+        return sumMetrics(dashboard.skuMonthly[sku], dashboard.yearKeys?.[2026] || dashboard.monthKeys).qty;
     }
 
     function getDefaultSkuTrendSelection(dashboard) {
@@ -4246,22 +3661,24 @@
         const model = buildAnnualSkuShareModel(state.dashboards);
         const rows = model.rows;
         const skus = model.skus;
+        state.skuColors = new Map(skus.map((sku, index) => [sku, SKU_SHARE_PALETTE[index % SKU_SHARE_PALETTE.length]]));
         const totalRow = model.totalRow;
         const cutoffMonths = Array.from(new Set(rows.filter(row => !row.isTotal).map(row => row.latestMonthKey)));
         const cutoffCopy = cutoffMonths.length === 1
             ? "统计范围：2026-01 至 " + cutoffMonths[0]
             : "各渠道按自身最新月份统计：" + rows.filter(row => !row.isTotal).map(row => row.label + " " + row.latestMonthKey).join("、");
 
-        els.skuAnnualShareDescription.textContent = cutoffCopy + "；每条横柱为该渠道本年累计 sell-in SKU 销量结构。";
-        els.skuAnnualTotalBadge.textContent = "NATM 总量 " + formatNumber(totalRow.total, 1) + " 台";
-        els.skuAnnualShareNote.textContent = "占比口径：单个基础 SKU 2026 YTD 净销量 ÷ 对应渠道 2026 YTD 全部净销量；POP、收货差异及未归属调整合并为 Other，NATM 总量为四渠道直接汇总。图例可点击隐藏/显示 SKU，分母保持不变；退货按负数保留。";
+        els.skuAnnualShareDescription.textContent = cutoffCopy + " · 四渠道与 NATM 合计";
+        els.skuAnnualTotalBadge.textContent = "NATM 总量 " + formatNumber(totalRow.total) + " 台";
+        els.skuAnnualShareNote.textContent = (state.productsOnly ? "按商品净销量计算。" : "按累计净销量计算，其他项目归为 Other。") +
+            "点击图例可隐藏型号，占比分母固定。";
 
         els.skuAnnualShareBody.innerHTML = skus.map(sku => {
             const cells = rows.map(row => {
                 const qty = row.quantities[sku] || 0;
                 const share = getAnnualSkuShare(row, sku);
                 const className = row.isTotal ? " class=\"sku-annual-total-column\"" : "";
-                return "<td" + className + ">" + formatNumber(qty, 1) + " / " + (share === null ? "—" : formatNumber(share, 1) + "%") + "</td>";
+                return "<td" + className + ">" + formatNumber(qty) + " / " + (share === null ? "—" : formatNumber(share, 1) + "%") + "</td>";
             }).join("");
             return "<tr><td><strong>" + escapeHtml(sku) + "</strong></td>" + cells + "</tr>";
         }).join("");
@@ -4326,7 +3743,7 @@
                         "渠道总销量：" + formatNumber(row.total, 1) + " 台", ...detailRows].join("<br>");
                 }
             },
-            grid: { left: 104, right: 34, top: 72, bottom: 28 },
+            grid: { left: 80, right: 22, top: 56, bottom: 28 },
             xAxis: {
                 type: "value",
                 min: Math.floor((Math.min(0, ...stackedBounds.map(item => item.min)) + 1e-9) / 20) * 20,
@@ -4337,7 +3754,7 @@
             yAxis: {
                 type: "category",
                 inverse: true,
-                data: rows.map(row => row.label + "|" + formatNumber(row.total, 1)),
+                data: rows.map(row => row.label + "|" + formatNumber(row.total)),
                 axisTick: { show: false },
                 axisLine: { show: false },
                 axisLabel: {
@@ -4374,15 +3791,15 @@
             "#475569", "#8b5c24", "#0f5964", "#5b7040", "#a34367",
             "#6271a0", "#735046", "#596a7b", "#827035", "#876289"
         ];
-        const colorForSku = sku => palette[trendableSkus.indexOf(sku) % palette.length];
+        const colorForSku = sku => state.skuColors?.get(sku) || palette[trendableSkus.indexOf(sku) % palette.length];
 
         els.skuMultiTrendPanel.style.setProperty("--channel-accent", dashboard.channel.accent);
         els.skuMultiTrendTitle.textContent = showShare ? "SKU 月度销量占比" : "SKU 月度销量趋势";
         els.skuMultiTrendDescription.textContent = showShare
-            ? "横轴为月份，纵轴为当月销量占比；点击 SKU 标签可多选/取消，悬停查看占比与销量。"
-            : "横轴为月份，纵轴为销量；点击 SKU 标签可多选/取消，只看一个或多个 SKU 的销量变化。";
+            ? "点击型号多选，悬停查看台数与占比。"
+            : "点击型号多选，拖动底部滑条调整月份。";
         els.skuMultiTrendNote.textContent = showShare
-            ? "口径：SKU 当月净销量 ÷ 当前渠道当月全部净销量（含 POP、未归属调整），与月度总览一致；取消选择不改变分母。无销量或净销量≤0 的月份不计算占比；退货保留负值，可能出现负占比或超过100%。小色块占比请悬停查看。默认最近12个月（窄屏4个月），可拖动底部滑条回看历史。"
+            ? (state.productsOnly ? "按当月商品净销量计算。" : "按当月全部净销量计算，含退货及调整。") + "净量为零或负数时省略占比。"
             : "显示原始月度净销量，退货保留负数；切换“显示占比”可查看同月各 SKU 的销量贡献。可拖动底部滑条调整月份范围。";
         els.skuMultiTrendPanel.querySelectorAll("[data-sku-trend-view]").forEach(button => {
             const active = button.dataset.skuTrendView === state.skuTrendView;
@@ -4409,6 +3826,7 @@
             });
         }
 
+        const reported = dashboard.reported || new Set(Object.keys(dashboard.monthlyTotals));
         const previousZoom = ((state.charts.skuMultiTrend.getOption() || {}).dataZoom || [])[0];
         const defaultMonthCount = els.skuMultiTrendChart.clientWidth < 480 ? 4 : 12;
         const zoomStart = previousZoom ? previousZoom.start
@@ -4435,7 +3853,7 @@
             labelLayout: { hideOverlap: true },
             data: dashboard.monthKeys.map(monthKey => showShare
                 ? getSkuMonthlyShare(dashboard, sku, monthKey)
-                : (dashboard.skuMonthly[sku][monthKey] || { qty: 0 }).qty)
+                : reported.has(monthKey) ? (dashboard.skuMonthly[sku][monthKey]?.qty ?? 0) : null)
         }));
         const stackedBounds = dashboard.monthKeys.map((monthKey, index) => series.reduce((bounds, item) => {
             const value = item.data[index] || 0;
@@ -4467,6 +3885,7 @@
                 formatter: function(params) {
                     if (!params.length) return "";
                     const monthKey = params[0].axisValue;
+                    if (!reported.has(monthKey)) return escapeHtml(monthKey) + " · 无进货记录";
                     const total = (dashboard.monthlyTotals[monthKey] || { qty: 0 }).qty;
                     const rows = params.slice().sort((a, b) => (Number(b.value) || 0) - (Number(a.value) || 0)).map(item => {
                         const qty = (dashboard.skuMonthly[item.seriesName][monthKey] || { qty: 0 }).qty;
@@ -4525,6 +3944,7 @@
     function renderSkuTrend(dashboard) {
         const selectedSku = state.selectedSkuByChannel[dashboard.channel.key];
         if (!selectedSku) {
+            state.charts.skuTrend?.clear();
             return;
         }
 
@@ -4533,8 +3953,9 @@
         }
 
         const metric = state.selectedMetric;
-        const series = dashboard.monthKeys.map(monthKey => dashboard.skuMonthly[selectedSku][monthKey][metric]);
+        const series = dashboard.monthKeys.map(key => dashboard.reported.has(key) ? dashboard.skuMonthly[selectedSku][key][metric] : null);
         const yoySeries = dashboard.monthKeys.map(monthKey => {
+            if (!dashboard.reported.has(monthKey)) return null;
             const current = dashboard.skuMonthly[selectedSku][monthKey][metric];
             const previous = (dashboard.skuMonthly[selectedSku][sameMonthLastYearKey(monthKey)] || { qty: 0, sales: 0 })[metric];
             const growth = calculateGrowth(current, previous);
@@ -4585,6 +4006,7 @@
             series: [
                 {
                     name: selectedSku + " " + (metric === "sales" ? "销售额" : "销量"),
+                    tooltip: { valueFormatter: value => metricValue(metric, value) },
                     type: "bar",
                     barMaxWidth: 26,
                     itemStyle: { borderRadius: [10, 10, 0, 0] },
@@ -4592,6 +4014,7 @@
                 },
                 {
                     name: "同比%",
+                    tooltip: { valueFormatter: value => Number.isFinite(value) ? value + "%" : "—" },
                     type: "line",
                     yAxisIndex: 1,
                     smooth: true,
@@ -4610,7 +4033,10 @@
             return;
         }
 
-        els.skuDetailBody.innerHTML = dashboard.monthKeys.map(monthKey => {
+        els.skuDetailBody.innerHTML = dashboard.monthKeys.slice().reverse().map(monthKey => {
+            if (!dashboard.reported.has(monthKey)) {
+                return '<tr><td>' + monthKey + '</td><td colspan="6">无进货记录</td></tr>';
+            }
             const current = dashboard.skuMonthly[selectedSku][monthKey];
             const previous = dashboard.skuMonthly[selectedSku][previousMonthKey(monthKey)] || { qty: 0, sales: 0 };
             const lastYear = dashboard.skuMonthly[selectedSku][sameMonthLastYearKey(monthKey)] || { qty: 0, sales: 0 };
@@ -4628,208 +4054,208 @@
         }).join("");
     }
 
-    function renderSkuSummaryTable(dashboard) {
-        els.skuSummaryBody.innerHTML = dashboard.baseSkus.map(sku => {
-            const total2024 = sumMetrics(dashboard.skuMonthly[sku], dashboard.yearKeys[2024]);
-            const total2025 = sumMetrics(dashboard.skuMonthly[sku], dashboard.yearKeys[2025]);
-            const samePeriod2025 = sumMetrics(dashboard.skuMonthly[sku], dashboard.samePeriodKeys[2025]);
-            const total2026 = sumMetrics(dashboard.skuMonthly[sku], dashboard.samePeriodKeys[2026]);
-            const latestMonthValue = dashboard.skuMonthly[sku][dashboard.latestMonthKey] || { qty: 0, sales: 0 };
-            return [
-                "<tr>",
-                "<td>" + sku + "</td>",
-                "<td>" + formatNumber(total2024.qty) + "</td>",
-                "<td>" + formatCurrency(total2024.sales) + "</td>",
-                "<td>" + formatNumber(total2025.qty) + "</td>",
-                "<td>" + formatCurrency(total2025.sales) + "</td>",
-                "<td>" + renderDelta(calculateGrowth(total2025.qty, total2024.qty)) + "</td>",
-                "<td>" + renderDelta(calculateGrowth(total2025.sales, total2024.sales)) + "</td>",
-                "<td>" + formatNumber(total2026.qty) + "</td>",
-                "<td>" + formatCurrency(total2026.sales) + "</td>",
-                "<td>" + renderDelta(calculateGrowth(total2026.qty, samePeriod2025.qty)) + "</td>",
-                "<td>" + renderDelta(calculateGrowth(total2026.sales, samePeriod2025.sales)) + "</td>",
-                "<td>" + formatNumber(latestMonthValue.qty) + "</td>",
-                "<td>" + formatCurrency(latestMonthValue.sales) + "</td>",
-                "</tr>"
-            ].join("");
-        }).join("");
-    }
-
-    function renderActiveChannel() {
-        const dashboard = getActiveDashboard();
-        if (!dashboard) {
-            return;
-        }
-
-        renderKpis(dashboard);
-        renderInsights(dashboard);
-        renderYearSummary(dashboard);
-        populateSkuSelector(dashboard);
-        renderMonthlyOverview(dashboard);
-        renderSkuMatrix(dashboard);
-        renderAnnualSkuShare();
-        renderSkuMultiTrend(dashboard);
-        renderSkuTrend(dashboard);
-        renderSkuDetailTable(dashboard);
-        renderSkuSummaryTable(dashboard);
-
-        const globalLatestMonth = CONFIG.channels.reduce((latest, channel) => {
-            const item = state.dashboards[channel.key];
-            if (!item) {
-                return latest;
-            }
-            return !latest || monthIndex(item.latestMonthKey) > monthIndex(latest) ? item.latestMonthKey : latest;
-        }, "");
-
-        els.dataRangeLabel.textContent = "数据范围：2024-01 至 " + globalLatestMonth + " · 当前渠道 " + dashboard.channel.label;
-    }
-
-    function renderAll() {
-        renderSidebarChannelSwitch();
-        renderStaticSections();
-        renderBusinessOverview();
-        renderChannelOverview();
-        renderChannelComparison();
-        renderChannelTabs();
-        renderActiveChannel();
-    }
-
     function setStatus(text, tone) {
         els.statusBadge.textContent = text;
         els.statusBadge.className = "status-badge " + tone;
     }
 
-    function showError(message) {
-        const markup = "<div class=\"error-state\">数据加载失败：" + message + "</div>";
-        els.businessOverviewGrid.innerHTML = markup;
-        els.channelOverviewGrid.innerHTML = markup;
-        if (els.natmSummaryGrid) {
-            els.natmSummaryGrid.innerHTML = "";
-        }
-        if (els.sidebarChannelSwitch) {
-            els.sidebarChannelSwitch.innerHTML = "";
-        }
-        els.channelSummaryBody.innerHTML = "";
-        els.channelTabs.innerHTML = "";
-        els.kpiGrid.innerHTML = markup;
-        els.insightPanel.innerHTML = "";
-        els.yearSummaryGrid.innerHTML = "";
-        els.monthlySummaryBody.innerHTML = "";
-        els.skuMatrixTable.innerHTML = "";
-        if (els.skuMultiTrendControls) {
-            els.skuMultiTrendControls.innerHTML = "";
-        }
-        if (els.skuAnnualShareBody) {
-            els.skuAnnualShareBody.innerHTML = "";
-        }
-        els.skuDetailBody.innerHTML = "";
-        els.skuSummaryBody.innerHTML = "";
+    const subviews = {
+        matrixSection: ["skuMultiTrendPanel", "skuSummarySection", "skuTrendSection"],
+        businessSection: ["businessOverviewGrid", "fullProductMixPanel", "channelStrategyGrid"],
+        planSection: ["launchAndPop", "businessSupportGrid"],
+        actionSection: ["topActionGrid", "executionSection"]
+    };
+
+    function route() {
+        const requested = location.hash.slice(1);
+        const aliases = {
+            summarySection: "overviewSection", activeChannelSection: "monthlySection",
+            insightSection: "monthlySection", kpiGrid: "overviewSection",
+            skuAnnualShareBlock: "matrixSection", skuMatrixTable: "skuSummarySection",
+            popPlanPanel: "planSection", launchPlanPanel: "planSection"
+        };
+        const view = Object.hasOwn(aliases, requested) ? aliases[requested] : requested;
+        const section = Object.keys(subviews).find(key => subviews[key].includes(view)) || view;
+        const page = byId(section)?.classList.contains("view") ? section : "overviewSection";
+        return { page, part: subviews[page]?.includes(view) ? view : subviews[page]?.[0] };
     }
 
-    async function fetchChannelDashboard(channel, cacheKey) {
-        const response = await fetch(csvUrlForSheet(channel.sheet, cacheKey), { cache: "no-store" });
-        if (!response.ok) {
-            throw new Error(channel.label + " HTTP " + response.status);
-        }
+    function visibleTodos() {
+        const module = findActionModule(ACTION_TODO_MODULE_ID);
+        return (module?.rows || []).filter(item => matchesChannel(item.channel));
+    }
 
-        const text = await response.text();
-        const parsed = Papa.parse(text, {
-            header: true,
-            skipEmptyLines: true
+    function matchesChannel(label) {
+        if (state.activeChannelKey === "all") return true;
+        const value = String(label || "").trim().toLowerCase();
+        return !value || ["全部", "通用", "natm", "all"].includes(value) || value.includes(state.activeChannelKey);
+    }
+
+    function renderNavigation(page, part) {
+        const active = getChannelConfig(state.activeChannelKey);
+        byId("scopeLabel").textContent = page === "planSection" ? "全渠道计划" : active.key === "all" ? "全部渠道" : active.label;
+        byId("taskCount").textContent = visibleTodos().length;
+        document.querySelectorAll("#workspaceNav a").forEach(link => {
+            const current = link.hash === "#" + page;
+            link.setAttribute("aria-current", current ? "page" : "false");
+            if (current) byId("pageTitle").textContent = link.querySelector("span").textContent;
         });
-        const records = parsed.data.map(normalizeRecord).filter(Boolean);
-        if (!records.length) {
-            throw new Error(channel.label + " 未读取到有效数据");
-        }
-
-        return buildDashboard(records, channel);
-    }
-
-    async function loadData() {
-        setStatus("正在连接 Google Sheet", "loading");
-        els.refreshBtn.disabled = true;
-
-        try {
-            const cacheKey = Date.now();
-            const dashboards = {};
-            const results = await Promise.all(CONFIG.channels.map(channel => fetchChannelDashboard(channel, cacheKey)));
-            results.forEach(dashboard => {
-                dashboards[dashboard.channel.key] = dashboard;
+        byId("periodField").hidden = ["actionSection", "planSection", "promoSection"].includes(page) || part === "channelStrategyGrid";
+        byId("dataNotice").hidden = !byId("dataNotice").textContent || byId("periodField").hidden;
+        byId("salesBasis").hidden = byId("periodField").hidden || ["fullProductMixPanel", "channelStrategyGrid"].includes(part);
+        document.querySelector(".channel-picker").hidden = page === "planSection";
+        els.sidebarChannelSwitch.querySelectorAll("button").forEach(button => {
+            button.setAttribute("aria-pressed", String(button.dataset.choose === active.key));
+        });
+        if (part) {
+            subviews[page].forEach(id => { byId(id).hidden = id !== part; });
+            byId(page).querySelectorAll(".subnav a").forEach((link, index) => {
+                link.setAttribute("aria-current", subviews[page][index] === part ? "page" : "false");
             });
-
-            state.dashboards = dashboards;
-            if (!state.dashboards[state.activeChannelKey]) {
-                state.activeChannelKey = CONFIG.channels[0].key;
-            }
-
-            renderAll();
-            setStatus("四个渠道已同步", "success");
-            els.lastUpdated.textContent = "上次刷新：" + new Date().toLocaleString("zh-CN");
-        } catch (error) {
-            console.error(error);
-            showError(error.message || "未知错误");
-            setStatus("加载失败", "error");
-            els.lastUpdated.textContent = "上次刷新：失败";
-        } finally {
-            els.refreshBtn.disabled = false;
         }
     }
 
-    try {
-    document.getElementById("compareMetricToggle").addEventListener("click", event => {
-        const button = event.target.closest(".metric-btn");
-        if (!button) {
-            return;
-        }
-        state.compareMetric = button.dataset.metric;
-        document.querySelectorAll("#compareMetricToggle .metric-btn").forEach(item => {
-            item.classList.toggle("active", item === button);
-        });
-        if (Object.keys(state.dashboards).length) {
-            renderChannelComparison();
-        }
-    });
-
-    document.getElementById("metricToggle").addEventListener("click", event => {
-        const button = event.target.closest(".metric-btn");
-        if (!button) {
-            return;
-        }
-        state.selectedMetric = button.dataset.metric;
-        els.skuMetricSelect.value = state.selectedMetric;
-        document.querySelectorAll("#metricToggle .metric-btn").forEach(item => {
-            item.classList.toggle("active", item === button);
-        });
+    function renderPage() {
+        const { page, part } = route();
+        renderNavigation(page, part);
         const dashboard = getActiveDashboard();
-        if (dashboard) {
-            renderSkuMatrix(dashboard);
-            renderSkuTrend(dashboard);
-        }
-    });
-
-    els.channelOverviewGrid.addEventListener("click", event => {
-        const card = event.target.closest("[data-channel]");
-        if (!card) {
+        const needsSales = byId(page).hasAttribute("data-sales") || part === "fullProductMixPanel";
+        const unavailable = needsSales && !dashboard;
+        const loading = byId("loadingView");
+        loading.hidden = !unavailable;
+        document.querySelectorAll(".view").forEach(view => { view.hidden = view.id !== page || unavailable; });
+        if (unavailable) {
+            loading.textContent = state.loading ? "正在读取销售明细…" : "当前范围数据暂缺，请刷新或选择已同步的渠道。";
             return;
         }
-        setActiveChannel(card.dataset.channel);
-    });
-
-    els.channelTabs.addEventListener("click", event => {
-        const tab = event.target.closest("[data-channel]");
-        if (!tab) {
-            return;
+        if (page === "overviewSection") renderOverview(dashboard);
+        if (page === "monthlySection") {
+            renderMonthlyOverview(dashboard);
+            renderAnnualBreakdown(dashboard);
+            renderInsights(dashboard);
         }
-        setActiveChannel(tab.dataset.channel);
-    });
-
-    if (els.sidebarChannelSwitch) {
-        els.sidebarChannelSwitch.addEventListener("click", event => {
-            const button = event.target.closest("[data-sidebar-channel]");
-            if (!button) {
-                return;
+        if (page === "matrixSection") {
+            if (part === "skuMultiTrendPanel") {
+                byId("skuAnnualShareBlock").hidden = !state.dashboards.all;
+                if (state.dashboards.all) renderAnnualSkuShare();
+                renderSkuMultiTrend(dashboard);
+            } else if (part === "skuSummarySection") {
+                renderSkuTables();
+            } else {
+                populateSkuSelector(dashboard);
+                renderSkuTrend(dashboard);
+                renderSkuDetailTable(dashboard);
             }
-            setActiveChannel(button.dataset.sidebarChannel);
+        }
+        if (part === "businessOverviewGrid") renderBusinessOverview();
+        if (part === "channelStrategyGrid") renderChannelStrategyGrid();
+        if (part === "fullProductMixPanel") renderFullProductMixPanel();
+        if (part === "topActionGrid") renderTopActionGrid();
+        if (part === "executionSection") renderExecutionGrid();
+        if (page === "promoSection") renderPromoCalendarPanel();
+        if (part === "launchAndPop") {
+            renderLaunchPlanPanel();
+            renderPopPlanPanel();
+        }
+        if (part === "businessSupportGrid") renderBusinessSupportGrid();
+        resizeCharts();
+    }
+
+    function resizeCharts() {
+        for (const chart of Object.values(state.charts)) {
+            const node = chart.getDom();
+            if (node.clientWidth && (node.clientWidth !== chart.getWidth() || node.clientHeight !== chart.getHeight())) {
+                chart.resize();
+                if (chart === state.charts.monthlyOverview && getActiveDashboard()) renderMonthlyOverview(getActiveDashboard());
+            }
+        }
+    }
+
+    function selectMetric(groupId, value) {
+        byId(groupId).querySelectorAll("button").forEach(button => {
+            const active = (button.dataset.metric || button.dataset.mode) === value;
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
+        });
+    }
+
+    function setActiveChannel(key) {
+        state.activeChannelKey = getChannelConfig(key).key;
+        const url = new URL(location.href);
+        if (key === "all") url.searchParams.delete("channel");
+        else url.searchParams.set("channel", key);
+        history.replaceState(null, "", url);
+        renderPage();
+    }
+
+    function navigate() {
+        const key = new URL(location.href).searchParams.get("channel");
+        state.activeChannelKey = getChannelConfig(key).key;
+        renderPage();
+        const anchor = location.hash.slice(1);
+        if (["summarySection", "insightSection", "popPlanPanel", "skuMatrixTable"].includes(anchor)) {
+            byId(anchor)?.scrollIntoView();
+        } else {
+            window.scrollTo(0, 0);
+        }
+        const current = document.querySelector('#workspaceNav [aria-current="page"]');
+        if (current && byId("workspaceNav").scrollWidth > byId("workspaceNav").clientWidth) {
+            byId("workspaceNav").scrollLeft = current.offsetLeft - 30;
+        }
+    }
+
+    function initNavigation() {
+        byId("sheetLink").href = CONFIG.workbookUrl;
+        els.sidebarChannelSwitch.innerHTML = [totalChannel, ...CONFIG.channels].map(channel =>
+            '<button data-choose="' + channel.key + '" style="' + channelStyle(channel) + '"><i></i>' +
+            (channel.key === "all" ? "全部渠道" : channel.label) + '</button>').join("");
+        window.addEventListener("hashchange", navigate);
+        window.addEventListener("resize", resizeCharts);
+        byId("cutoff").addEventListener("change", event => {
+            state.cutoff = event.target.value;
+            applyCutoff();
+        });
+        byId("salesBasis").addEventListener("change", event => {
+            state.productsOnly = event.target.value === "products";
+            applyCutoff();
+        });
+        byId("monthYear").addEventListener("change", () => renderMonthlyOverview(getActiveDashboard()));
+        byId("skuSearch").addEventListener("input", renderSkuTables);
+        byId("matrixYear").addEventListener("change", renderSkuTables);
+        selectMetric("compareMetricToggle", state.compareMetric);
+        selectMetric("summaryMetricToggle", state.compareMetric);
+        selectMetric("metricToggle", state.selectedMetric);
+        selectMetric("summaryMode", state.summaryMode);
+        document.addEventListener("click", event => {
+            const channel = event.target.closest("[data-choose]");
+            if (channel) setActiveChannel(channel.dataset.choose);
+            const summary = event.target.closest("[data-mode]");
+            if (summary && byId("summaryMode").contains(summary)) {
+                state.summaryMode = summary.dataset.mode;
+                selectMetric("summaryMode", state.summaryMode);
+                renderChannelComparison();
+            }
+            const preview = event.target.closest("[data-preview]");
+            if (preview) openActionEditor(ACTION_TODO_MODULE_ID, preview.dataset.preview);
+            const detail = event.target.closest("[data-detail]");
+            if (detail) {
+                state.selectedSkuByChannel[state.activeChannelKey] = detail.dataset.detail;
+                state.selectedMetric = detail.dataset.metric || state.selectedMetric;
+                selectMetric("metricToggle", state.selectedMetric);
+            }
+            const metric = event.target.closest(".metric-toggle [data-metric]");
+            if (metric) {
+                if (metric.closest("#compareMetricToggle, #summaryMetricToggle")) {
+                    state.compareMetric = metric.dataset.metric;
+                    selectMetric("compareMetricToggle", state.compareMetric);
+                    selectMetric("summaryMetricToggle", state.compareMetric);
+                    renderOverview(getActiveDashboard());
+                } else {
+                    state.selectedMetric = metric.dataset.metric;
+                    selectMetric("metricToggle", state.selectedMetric);
+                    renderSkuTables();
+                }
+            }
         });
     }
 
@@ -5021,39 +4447,28 @@
             }
             return;
         }
-
-        const channelButton = event.target.closest("[data-promo-channel]");
-        if (!channelButton) {
-            return;
-        }
-        const nextChannel = channelButton.dataset.promoChannel || "all";
-        if (state.selectedPromoChannel === nextChannel) {
-            return;
-        }
-        state.selectedPromoChannel = nextChannel;
-        renderPromoCalendarPanel();
     });
-
+    els.fullProductMixPanel.addEventListener("change", event => {
+        if (event.target.id !== "mixRange") return;
+        state.includePriorMix = event.target.value === "history";
+        renderFullProductMixPanel();
+        byId("mixRange").focus({ preventScroll: true });
+    });
     els.fullProductMixPanel.addEventListener("click", event => {
         const button = event.target.closest("[data-mix-channel][data-mix-base]");
         if (!button) {
             return;
         }
         const key = mixExpansionKey(button.dataset.mixChannel, button.dataset.mixBase);
-        state.expandedMixBases[key] = !state.expandedMixBases[key];
-        renderFullProductMixPanel();
-    });
-
-    els.businessOverviewGrid.addEventListener("click", event => {
-        const button = event.target.closest("[data-business-channel]");
-        if (!button) {
-            return;
+        const expanded = !state.expandedMixBases[key];
+        state.expandedMixBases[key] = expanded;
+        button.setAttribute("aria-expanded", String(expanded));
+        button.textContent = expanded ? "收起" : "展开";
+        let next = button.closest("tr").nextElementSibling;
+        while (next?.classList.contains("mix-detail-row")) {
+            next.classList.toggle("is-hidden", !expanded);
+            next = next.nextElementSibling;
         }
-        const nextChannel = button.dataset.businessChannel;
-        if (!nextChannel) {
-            return;
-        }
-        setActiveChannel(nextChannel, { scrollToBusinessDetail: true });
     });
 
     if (els.skuMultiTrendPanel) {
@@ -5120,41 +4535,18 @@
 
     els.skuMetricSelect.addEventListener("change", event => {
         state.selectedMetric = event.target.value;
-        const targetButton = document.querySelector("#metricToggle .metric-btn[data-metric=\"" + state.selectedMetric + "\"]");
-        document.querySelectorAll("#metricToggle .metric-btn").forEach(item => {
-            item.classList.toggle("active", item === targetButton);
-        });
+        selectMetric("metricToggle", state.selectedMetric);
         const dashboard = getActiveDashboard();
-        if (dashboard) {
-            renderSkuMatrix(dashboard);
-            renderSkuTrend(dashboard);
-        }
+        if (dashboard) renderSkuTrend(dashboard);
     });
-
     els.refreshBtn.addEventListener("click", loadData);
 
-    window.addEventListener("resize", () => {
-        Object.values(state.charts).forEach(chart => {
-            if (chart && typeof chart.resize === "function") {
-                chart.resize();
-            }
-        });
+    initNavigation();
+    navigate();
+    loadData().catch(error => {
+        console.error(error);
+        setStatus("加载失败", "error");
+        byId("dataNotice").hidden = false;
+        byId("dataNotice").textContent = "销售数据加载失败，请刷新重试。";
     });
-
-    hydrateStaticCopy();
-    renderStaticSections();
-    loadData();
-    } catch (error) {
-        console.error("NATM init failed", error);
-        if (els.statusBadge) {
-            els.statusBadge.textContent = "初始化失败";
-            els.statusBadge.className = "status-badge error";
-        }
-        if (els.lastUpdated) {
-            els.lastUpdated.textContent = "上次刷新：初始化失败";
-        }
-        if (els.businessOverviewGrid) {
-            els.businessOverviewGrid.innerHTML = "<div class=\"error-state\">页面初始化失败：" + escapeHtml(error.message || "未知错误") + "</div>";
-        }
-    }
 })();
