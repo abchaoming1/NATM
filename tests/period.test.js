@@ -8,7 +8,8 @@ const code = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
 const api = vm.runInNewContext(code.split("    function initNavigation()")[0] + `
     return { CONFIG, state, buildPeriodDashboards, normalizeRecord, calculateGrowth,
         csvUrlForSheet, parseChannelCsv, getTarget, storeMonthlyMetric, promoInMonth,
-        currentProfile, normalizeRequestPlan, formatProductPrice, parsePromoCsv, coversPeriod };
+        currentProfile, normalizeRequestPlan, formatProductPrice, parsePromoCsv, coversPeriod,
+        normalizePopPlan, popMatchesChannel };
 })();`, {
     window: {}, document: { getElementById() {}, querySelector() {} },
     // Simple unquoted fixtures exercise header handling without a network dependency.
@@ -113,6 +114,33 @@ test("edits to the POP plan and sample requests take precedence over the default
 });
 
 const calendarHeader = "年份,活动,开始时间,结束时间,产品,SKU,折前价,取整折后价,折扣力度";
+
+test("POP updates preserve old records and split only recognized channel prefixes", () => {
+    const saved = { updates: [
+        { id: "first", oldSku: "NFM / BSM · S803", newSku: "NCE", updatedTime: "pending" },
+        { id: "second", oldSku: "S820 · BK", newSku: "S821" }
+    ] };
+    const plan = api.normalizePopPlan(saved);
+    assert.equal(plan.updates[0].channel, "NFM / BSM");
+    assert.equal(plan.updates[0].oldSku, "S803");
+    assert.equal(plan.updates[0].updatedTime, "pending");
+    assert.equal(plan.updates[1].channel, "");
+    assert.equal(plan.updates[1].oldSku, "S820 · BK");
+    assert.deepEqual(api.normalizePopPlan(plan), plan);
+    assert.equal(api.popMatchesChannel(plan.updates[1].channel, "abt"), true);
+});
+
+test("POP filters respect shared plans, individual channels and the all-channel view", () => {
+    const plan = api.normalizePopPlan(null);
+    const count = key => plan.updates.filter(row => api.popMatchesChannel(row.channel, key)).length;
+    assert.equal(count("all"), 3);
+    assert.equal(count("nfm"), 3);
+    assert.equal(count("rcw"), 2);
+    assert.equal(count("bsm"), 3);
+    assert.equal(count("abt"), 0);
+    assert.equal(api.popMatchesChannel("NFM、Abt", "abt"), true);
+    assert.equal(api.popMatchesChannel("NFM2", "nfm"), false);
+});
 
 test("the shared calendar counts a cross-month promotion once and ignores empty year placeholders", () => {
     const { rows, skipped } = api.parsePromoCsv([calendarHeader,

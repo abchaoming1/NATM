@@ -8,11 +8,11 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link href="components.css?v=20261215" rel="stylesheet">
-        <link href="dashboard.css?v=20261215-2" rel="stylesheet">
+        <link href="dashboard.css?v=20261215-3" rel="stylesheet">
         <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
         <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
         <script defer src="pricing-data.js?v=20261215"></script>
-        <script defer src="app.js?v=20261215-2"></script>
+        <script defer src="app.js?v=20261215-3"></script>
     </head>
     <body>
         <aside class="rail">
@@ -237,10 +237,12 @@
                 <section class="view" id="businessSection" hidden>
                     <div class="subnav" aria-label="商务与产品视图">
                         <a href="#businessSection">渠道档案</a><a href="#fullProductMixPanel">完整产品结构</a><a href="#channelStrategyGrid">渠道策略</a>
+                        <a href="#popUpdates">POP更新</a>
                     </div>
                     <div id="businessOverviewGrid" class="stack"></div>
                     <div id="fullProductMixPanel" hidden></div>
                     <div id="channelStrategyGrid" class="stack" hidden></div>
+                    <div id="popUpdates" hidden></div>
                 </section>
                 <section class="view" id="promoSection" hidden>
                     <div class="subnav" aria-label="促销日历视图">
@@ -438,9 +440,9 @@
                             <option value="update">POP下一步更新计划</option>
                         </select>
                     </div>
-                    <div class="action-editor-field pop-combo-field">
+                    <div class="action-editor-field">
                         <label for="popPlanChannelInput">渠道</label>
-                        <input id="popPlanChannelInput" type="text" autocomplete="off">
+                        <input id="popPlanChannelInput" type="text" autocomplete="off" placeholder="例如 NFM 或 NFM / BSM">
                     </div>
                     <div class="action-editor-field pop-combo-field">
                         <label for="popPlanFormatInput">POP形式/尺寸</label>

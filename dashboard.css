@@ -261,7 +261,14 @@ td [data-choose]:hover { text-decoration: underline; }
 .action-mini-btn { border-radius: 7px; }
 .action-mini-btn.primary { color: white; background: var(--teal); }
 .editable-table td { white-space: normal; min-width: 110px; overflow-wrap: anywhere; }
+.pop-plan-card, .pop-plan-card .editable-table-section { grid-template-columns: minmax(0,1fr); }
 .pop-plan-card .editable-table-section { background: #fff; padding: 0; border: 0; }
+.pop-plan-card .editable-table-section + .editable-table-section { border-top: 1px solid var(--line); border-radius: 0; padding-top: 22px; }
+.pop-plan-card .editable-table-head { align-items: center; margin-bottom: 0; }
+.pop-plan-card .editable-table :is(td,th):first-child { min-width: 84px; width: 15%; }
+.pop-plan-card .editable-table td[colspan] { position: static; text-align: center; color: var(--muted); padding: 24px; }
+.pop-plan-card .table-note { margin-top: 0; }
+#popUpdates .info-card-head { display: none; }
 .editable-table-head { margin-bottom: 10px; }
 .launch-timeline-item { min-width: 0; }
 .launch-timeline-copy { overflow-wrap: anywhere; }
@@ -365,6 +372,7 @@ footer { display: flex; justify-content: space-between; align-items: start; colo
     .timeline-item { grid-template-columns: minmax(0,1fr); }
     .timeline-date { justify-self: start; }
     .subnav { font-size: 13px; gap: 16px; }
+    #businessSection .subnav { justify-content: space-between; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::after, *::before { animation: none !important; transition: none !important; }

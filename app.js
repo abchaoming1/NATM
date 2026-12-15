@@ -560,7 +560,7 @@
 
     function currentProfile(key) {
         const profile = CONFIG.channelProfiles[key];
-        const combos = ensurePopPlan().currentCombos.filter(row => row.channel.trim().toLowerCase() === key);
+        const combos = ensurePopPlan().currentCombos.filter(row => popMatchesChannel(row.channel, key));
         const products = combos.flatMap(row => row.products.split(/[,，、;；\s/]+/)).filter(Boolean)
             .map(sku => isBaseProductSku(sku) ? sku.toUpperCase() : sku);
         return {
@@ -2629,9 +2629,12 @@
 
     function normalizePopUpdate(row) {
         const source = row || {};
+        // Older saved rows put the channel list before the SKU, e.g. "NFM / BSM · S803".
+        const legacy = !source.channel && String(source.oldSku || "").match(/^((?:NFM|RCW|Abt|BSM)(?:\s*\/\s*(?:NFM|RCW|Abt|BSM))*)\s*·\s*(.+)$/i);
         return {
             id: source.id || createActionId("pop-update"),
-            oldSku: source.oldSku || "",
+            channel: source.channel || (legacy ? legacy[1] : ""),
+            oldSku: legacy ? legacy[2] : source.oldSku || "",
             newSku: source.newSku || "",
             requestTime: source.requestTime || "",
             needUpdateTime: source.needUpdateTime || "",
@@ -2658,7 +2661,7 @@
         } catch (error) {
             console.warn("Failed to read NATM POP plan storage", error);
             reportStorageError();
-            state.popPlan = buildDefaultPopPlan();
+            state.popPlan = normalizePopPlan(null);
         }
         return state.popPlan;
     }
@@ -2716,11 +2719,25 @@
         ].join("");
     }
 
+    function popMatchesChannel(label, key) {
+        if (key === "all") return true;
+        const value = String(label || "").trim().toLowerCase();
+        return ["", "all", "natm", "全部", "全渠道", "通用"].includes(value) ||
+            value.split(/[\s/,，、;；&+]+/).includes(key);
+    }
+
     function renderPopPlanPanel() {
         if (!els.popPlanPanel) {
             return;
         }
         const plan = ensurePopPlan();
+        const inBusiness = route().part === "popUpdates";
+        const target = byId(inBusiness ? "popUpdates" : "launchAndPop");
+        if (els.popPlanPanel.parentElement !== target) target.append(els.popPlanPanel);
+        const key = inBusiness ? state.activeChannelKey : "all";
+        const matches = row => popMatchesChannel(row.channel, key);
+        const combos = plan.currentCombos.filter(matches);
+        const updates = plan.updates.filter(matches);
         els.popPlanPanel.innerHTML = [
             "<article class=\"info-card info-card-wide editable-table-card pop-plan-card\">",
             "<div class=\"info-card-head\">",
@@ -2737,7 +2754,7 @@
             "<table class=\"compact-table editable-table\">",
             "<thead><tr><th>渠道</th><th>POP形式/尺寸</th><th>POP当前产品组合</th><th>操作</th></tr></thead>",
             "<tbody>",
-            plan.currentCombos.length ? plan.currentCombos.map(row => {
+            combos.length ? combos.map(row => {
                 return [
                     "<tr>",
                     "<td><strong>" + escapeHtml(row.channel) + "</strong></td>",
@@ -2755,11 +2772,12 @@
             "<div class=\"editable-table-head\"><div><h4>POP下一步更新计划</h4><p>按 SKU 记录提需时间、需更新时间和实际更新时间。</p></div><button class=\"action-mini-btn primary\" type=\"button\" data-pop-add=\"update\">新增</button></div>",
             "<div class=\"table-wrap editable-table-wrap\">",
             "<table class=\"compact-table editable-table\">",
-            "<thead><tr><th>原SKU</th><th>新SKU</th><th>提需时间</th><th>需更新时间</th><th>已更新时间</th><th>操作</th></tr></thead>",
+            "<thead><tr><th>渠道</th><th>原SKU</th><th>新SKU</th><th>提需时间</th><th>需更新时间</th><th>已更新时间</th><th>操作</th></tr></thead>",
             "<tbody>",
-            plan.updates.length ? plan.updates.map(row => {
+            updates.length ? updates.map(row => {
                 return [
                     "<tr>",
+                    "<td><strong>" + escapeHtml(row.channel || "通用") + "</strong></td>",
                     "<td><strong>" + escapeHtml(row.oldSku) + "</strong></td>",
                     "<td>" + escapeHtml(row.newSku || "—") + "</td>",
                     "<td>" + escapeHtml(row.requestTime || "—") + "</td>",
@@ -2768,11 +2786,12 @@
                     "<td>" + renderTableActions(row.id, "data-pop-edit-update", "data-pop-delete-update") + "</td>",
                     "</tr>"
                 ].join("");
-            }).join("") : "<tr><td colspan=\"6\">暂无记录</td></tr>",
+            }).join("") : "<tr><td colspan=\"7\">暂无记录</td></tr>",
             "</tbody>",
             "</table>",
             "</div>",
             "</div>",
+            '<p class="table-note">与「上市与提需」共用记录，修改保存在当前浏览器。多渠道计划按整条记录编辑和删除。</p>',
             "</article>"
         ].join("");
     }
@@ -2794,7 +2813,9 @@
             els.popPlanEditorHeading.textContent = rowId ? "编辑 POP 内容" : "新增 POP 内容";
         }
         els.popPlanTypeInput.value = type;
-        els.popPlanChannelInput.value = combo.channel || "";
+        const defaultChannel = route().part === "popUpdates" && state.activeChannelKey !== "all"
+            ? getChannelConfig(state.activeChannelKey).label : "";
+        els.popPlanChannelInput.value = rowId ? (isCombo ? combo.channel : update.channel) : defaultChannel;
         els.popPlanFormatInput.value = combo.popFormat || "";
         els.popPlanProductsInput.value = combo.products || "";
         els.popPlanOldSkuInput.value = update.oldSku || "";
@@ -2823,8 +2844,8 @@
 
     function readPopPlanEditorFields() {
         const type = els.popPlanTypeInput ? els.popPlanTypeInput.value : "combo";
+        const channel = els.popPlanChannelInput.value.trim();
         if (type === "combo") {
-            const channel = els.popPlanChannelInput ? els.popPlanChannelInput.value.trim() : "";
             if (!channel) {
                 window.alert("渠道不能为空。");
                 els.popPlanChannelInput.focus();
@@ -2848,6 +2869,7 @@
         return {
             type: "update",
             row: {
+                channel,
                 oldSku: oldSku,
                 newSku: els.popPlanNewSkuInput ? els.popPlanNewSkuInput.value.trim() : "",
                 requestTime: els.popPlanRequestTimeInput ? els.popPlanRequestTimeInput.value.trim() : "",
@@ -4214,7 +4236,7 @@
     const subviews = {
         promoSection: ["sharedCalendar", "promoCalendarPanel"],
         matrixSection: ["skuMultiTrendPanel", "skuSummarySection", "skuTrendSection"],
-        businessSection: ["businessOverviewGrid", "fullProductMixPanel", "channelStrategyGrid"],
+        businessSection: ["businessOverviewGrid", "fullProductMixPanel", "channelStrategyGrid", "popUpdates"],
         planSection: ["launchAndPop", "businessSupportGrid"],
         actionSection: ["topActionGrid", "executionSection"]
     };
@@ -4249,7 +4271,7 @@
         const shared = part === "sharedCalendar" || page === "marketingSection";
         byId("scopeLabel").textContent = shared ? "四渠道共用" : page === "planSection" ? "全渠道计划" :
             active.key === "all" ? "全部渠道" : active.label;
-        const hideSales = page === "promoSection" || page === "marketingSection";
+        const hideSales = page === "promoSection" || page === "marketingSection" || part === "popUpdates";
         els.statusBadge.hidden = hideSales;
         els.refreshBtn.hidden = hideSales;
         byId("salesFooter").hidden = hideSales;
@@ -4259,7 +4281,7 @@
             link.setAttribute("aria-current", current ? "page" : "false");
             if (current) byId("pageTitle").textContent = link.querySelector("span").textContent;
         });
-        byId("periodField").hidden = ["actionSection", "planSection", "promoSection", "marketingSection"].includes(page) || part === "channelStrategyGrid";
+        byId("periodField").hidden = hideSales || ["actionSection", "planSection"].includes(page) || part === "channelStrategyGrid";
         byId("dataNotice").hidden = !byId("dataNotice").textContent || byId("periodField").hidden;
         byId("salesBasis").hidden = byId("periodField").hidden || ["fullProductMixPanel", "channelStrategyGrid"].includes(part);
         document.querySelector(".channel-picker").hidden = shared || page === "planSection";
@@ -4312,10 +4334,8 @@
         if (part === "topActionGrid") renderTopActionGrid();
         if (part === "executionSection") renderExecutionGrid();
         if (part === "promoCalendarPanel") renderPromoCalendarPanel();
-        if (part === "launchAndPop") {
-            renderLaunchPlanPanel();
-            renderPopPlanPanel();
-        }
+        if (part === "launchAndPop") renderLaunchPlanPanel();
+        if (part === "launchAndPop" || part === "popUpdates") renderPopPlanPanel();
         if (part === "businessSupportGrid") renderBusinessSupportGrid();
         resizeCharts();
     }
