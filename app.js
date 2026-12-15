@@ -767,6 +767,158 @@
         return prefix + pct.toFixed(1) + "%";
     }
 
+    const PROMO_SOURCE = "https://docs.google.com/spreadsheets/d/1FEICDD73pkOQ3JVSHO3uDx8GXc-oJS6xjHdLmbzt1fg";
+    const calendar = { rows: [], year: "", month: "all", loading: false, updated: "", warning: "" };
+
+    function promoDate(value, year) {
+        const text = String(value ?? "").trim().replace(/月/g, ".").replace(/日$/, "");
+        const match = text.match(/^(?:(\d{4})[-./])?(\d{1,2})[-./](\d{1,2})(?:\/(\d{4}))?$/);
+        if (!match) return null;
+        const y = Number(match[1] || match[4] || year);
+        const m = Number(match[2]);
+        const d = Number(match[3]);
+        if (!Number.isInteger(y) || y < 1900 || y > 9999 || m < 1 || m > 12 ||
+            d < 1 || d > new Date(Date.UTC(y, m, 0)).getUTCDate()) return null;
+        return toMonthKey(y, m) + "-" + String(d).padStart(2, "0");
+    }
+
+    function promoNumber(value, percent = false) {
+        const text = String(value ?? "").trim().replace(/[$,\s]/g, "");
+        const numeric = percent ? text.replace(/%$/, "") : text;
+        if (!/^(?:\d+\.?\d*|\.\d+)$/.test(numeric)) return null;
+        const amount = Number(numeric);
+        if (!Number.isFinite(amount)) return null;
+        return percent && (text.endsWith("%") || amount > 1) ? amount / 100 : amount;
+    }
+
+    function readCalendarRows(data) {
+        const rows = [];
+        const skipped = [];
+        let year = "";
+        let previous = null;
+        data.forEach((record, index) => {
+            const cell = key => String(record[key] ?? "").trim();
+            if (cell("年份")) year = cell("年份");
+            const product = cell("产品");
+            const sku = cell("SKU");
+            if (!product && !sku && !cell("开始时间") && !cell("结束时间") && !cell("活动")) {
+                previous = null;
+                return;
+            }
+            const start = promoDate(cell("开始时间"), year);
+            let end = promoDate(cell("结束时间"), year);
+            if (start && end && start.slice(5, 7) === "12" && end.slice(5, 7) === "01" && end < start) {
+                end = promoDate(cell("结束时间"), Number(year) + 1);
+            }
+            if (!start || !end || end < start || (!product && !sku)) {
+                skipped.push(index + 2);
+                previous = null;
+                return;
+            }
+            const samePeriod = previous && previous.start === start && previous.end === end;
+            const activity = cell("活动") || (samePeriod ? previous.activity : "");
+            const row = {
+                start, end, product, sku, activity,
+                price: promoNumber(cell("折前价")),
+                offer: promoNumber(cell("取整折后价")),
+                discount: promoNumber(cell("折扣力度"), true)
+            };
+            rows.push(row);
+            previous = row;
+        });
+        rows.sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+        return { rows, skipped };
+    }
+
+    function parsePromoCsv(csv) {
+        const result = Papa.parse(csv, {
+            header: true, delimiter: ",", skipEmptyLines: "greedy",
+            transformHeader: name => name.trim()
+        });
+        const required = ["年份", "活动", "开始时间", "结束时间", "产品", "SKU", "折前价", "取整折后价", "折扣力度"];
+        if (result.errors.length || !required.every(key => result.meta.fields?.includes(key))) {
+            throw new Error("促销日历表头或格式异常");
+        }
+        const parsed = readCalendarRows(result.data);
+        if (parsed.skipped.length && !parsed.rows.length) throw new Error("促销档期无效");
+        return parsed;
+    }
+
+    function coversPeriod(row, period) {
+        return row.start.slice(0, period.length) <= period && row.end.slice(0, period.length) >= period;
+    }
+
+    async function loadCalendar() {
+        if (calendar.loading) return;
+        calendar.loading = true;
+        calendar.warning = "";
+        renderCalendar();
+        try {
+            const res = await fetch(PROMO_SOURCE + "/export?format=csv&gid=0&range=A:I&_=" + Date.now(), {
+                cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(30000)
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const parsed = parsePromoCsv(await res.text());
+            calendar.rows = parsed.rows;
+            calendar.updated = new Date().toLocaleString("zh-CN");
+            if (parsed.skipped.length) calendar.warning = "有 " + parsed.skipped.length + " 条档期或产品信息不完整，暂未列出。";
+        } catch (error) {
+            console.warn("促销日历读取失败", error);
+            calendar.warning = "无法同步促销日历。" + (calendar.updated ? "当前显示上次成功读取的记录。" : "请稍后点击「刷新日历」重试。");
+        } finally {
+            calendar.loading = false;
+            renderCalendar();
+        }
+    }
+
+    function renderCalendar() {
+        const { rows, loading, updated, warning } = calendar;
+        const years = [...new Set(rows.flatMap(row => [row.start.slice(0, 4), row.end.slice(0, 4)]))].sort().reverse();
+        if (!years.includes(calendar.year)) calendar.year = years[0] || "";
+        const year = calendar.year;
+        const months = Array.from({ length: 12 }, (_, i) => toMonthKey(year, i + 1))
+            .filter(month => rows.some(row => coversPeriod(row, month)));
+        if (!months.includes(calendar.month)) calendar.month = "all";
+        const refresh = byId("refreshCalendar");
+        refresh.disabled = loading;
+        refresh.textContent = loading ? "同步中…" : "刷新日历";
+        byId("calendarStatus").textContent = updated ? "上次同步 " + updated : "";
+        byId("calendarWarning").hidden = !warning;
+        byId("calendarWarning").textContent = warning;
+        byId("calendarYear").innerHTML = years.map(y => '<option value="' + y + '">' + y + ' 年</option>').join("");
+        byId("calendarYear").value = year;
+        byId("calendarFilters").hidden = !rows.length;
+        byId("calendarMonths").innerHTML = ["all", ...months].map(month => {
+            const label = month === "all" ? "全部月份" : Number(month.slice(-2)) + " 月";
+            const selected = month === calendar.month;
+            return '<button data-period="' + month + '" aria-pressed="' + selected + '" class="metric-btn' +
+                (selected ? " active" : "") + '">' + label + '</button>';
+        }).join("");
+        renderCalendarTable();
+    }
+
+    function renderCalendarTable() {
+        const period = calendar.month === "all" ? calendar.year : calendar.month;
+        const query = byId("calendarSearch").value.trim().toLowerCase();
+        const rows = calendar.rows.filter(row => coversPeriod(row, period) &&
+            [row.sku, row.product, row.activity].some(value => value.toLowerCase().includes(query)));
+        const count = new Set(rows.map(row => row.sku || row.product)).size;
+        byId("calendarCount").textContent = calendar.rows.length ? rows.length + " 条促销 · " + count + " 个型号" : "";
+        const table = byId("calendarTable");
+        table.parentElement.hidden = !rows.length;
+        const empty = byId("calendarEmpty");
+        empty.hidden = rows.length > 0 || (!calendar.updated && !!calendar.warning);
+        empty.textContent = calendar.rows.length ? "没有匹配的活动，请调整月份或搜索内容。" :
+            calendar.loading ? "正在读取促销日历…" : "源表暂无促销记录。";
+        const day = date => date.slice(0, 4) === calendar.year ? date.slice(5).replace("-", "/") : date.replaceAll("-", "/");
+        table.innerHTML = tableMarkup(["SKU", "产品", "活动", "开始时间", "结束时间", "折前价", "活动价", "折扣力度"],
+            rows.map(row => '<tr><td><b>' + escapeHtml(row.sku || "—") + '</b></td><td>' + escapeHtml(row.product || "—") +
+                '</td><td>' + escapeHtml(row.activity || "—") + '</td><td>' + day(row.start) + '</td><td>' + day(row.end) +
+                '</td><td>' + formatProductPrice(row.price) + '</td><td><strong>' + formatProductPrice(row.offer) +
+                '</strong></td><td>' + (row.discount === null ? "—" : formatNumber(row.discount * 100,
+                    Number.isInteger(Math.round(row.discount * 1000) / 10) ? 0 : 1) + "%") + '</td></tr>'));
+    }
+
     function promoMonthValue(monthLabel) {
         return PROMO_MONTH_ORDER[String(monthLabel || "").trim()] || 99;
     }
@@ -3119,7 +3271,7 @@
         const selectedMonth = state.selectedPromoMonth || "all";
         const selectedChannel = state.activeChannelKey;
         els.promoCalendarPanel.innerHTML = [
-            '<div class="section-head"><h2>2026 年促销档期</h2><a href="#monthlySection">月度分析 →</a></div>',
+            '<div class="section-head"><h2>2026 年渠道促销存档</h2><a href="#monthlySection">月度分析 →</a></div>',
             "<div class=\"promo-filter-bar\">",
             ["all"].concat(monthOptions).map(month => {
                 const isActive = month === selectedMonth ? " active" : "";
@@ -4060,6 +4212,7 @@
     }
 
     const subviews = {
+        promoSection: ["sharedCalendar", "promoCalendarPanel"],
         matrixSection: ["skuMultiTrendPanel", "skuSummarySection", "skuTrendSection"],
         businessSection: ["businessOverviewGrid", "fullProductMixPanel", "channelStrategyGrid"],
         planSection: ["launchAndPop", "businessSupportGrid"],
@@ -4093,17 +4246,23 @@
 
     function renderNavigation(page, part) {
         const active = getChannelConfig(state.activeChannelKey);
-        byId("scopeLabel").textContent = page === "planSection" ? "全渠道计划" : active.key === "all" ? "全部渠道" : active.label;
+        const shared = part === "sharedCalendar" || page === "marketingSection";
+        byId("scopeLabel").textContent = shared ? "四渠道共用" : page === "planSection" ? "全渠道计划" :
+            active.key === "all" ? "全部渠道" : active.label;
+        const hideSales = page === "promoSection" || page === "marketingSection";
+        els.statusBadge.hidden = hideSales;
+        els.refreshBtn.hidden = hideSales;
+        byId("salesFooter").hidden = hideSales;
         byId("taskCount").textContent = visibleTodos().length;
         document.querySelectorAll("#workspaceNav a").forEach(link => {
             const current = link.hash === "#" + page;
             link.setAttribute("aria-current", current ? "page" : "false");
             if (current) byId("pageTitle").textContent = link.querySelector("span").textContent;
         });
-        byId("periodField").hidden = ["actionSection", "planSection", "promoSection"].includes(page) || part === "channelStrategyGrid";
+        byId("periodField").hidden = ["actionSection", "planSection", "promoSection", "marketingSection"].includes(page) || part === "channelStrategyGrid";
         byId("dataNotice").hidden = !byId("dataNotice").textContent || byId("periodField").hidden;
         byId("salesBasis").hidden = byId("periodField").hidden || ["fullProductMixPanel", "channelStrategyGrid"].includes(part);
-        document.querySelector(".channel-picker").hidden = page === "planSection";
+        document.querySelector(".channel-picker").hidden = shared || page === "planSection";
         els.sidebarChannelSwitch.querySelectorAll("button").forEach(button => {
             button.setAttribute("aria-pressed", String(button.dataset.choose === active.key));
         });
@@ -4152,7 +4311,7 @@
         if (part === "fullProductMixPanel") renderFullProductMixPanel();
         if (part === "topActionGrid") renderTopActionGrid();
         if (part === "executionSection") renderExecutionGrid();
-        if (page === "promoSection") renderPromoCalendarPanel();
+        if (part === "promoCalendarPanel") renderPromoCalendarPanel();
         if (part === "launchAndPop") {
             renderLaunchPlanPanel();
             renderPopPlanPanel();
@@ -4192,6 +4351,7 @@
         const key = new URL(location.href).searchParams.get("channel");
         state.activeChannelKey = getChannelConfig(key).key;
         renderPage();
+        if (route().part === "sharedCalendar") loadCalendar();
         const anchor = location.hash.slice(1);
         if (["summarySection", "insightSection", "popPlanPanel", "skuMatrixTable"].includes(anchor)) {
             byId(anchor)?.scrollIntoView();
@@ -4206,6 +4366,20 @@
 
     function initNavigation() {
         byId("sheetLink").href = CONFIG.workbookUrl;
+        byId("refreshCalendar").addEventListener("click", loadCalendar);
+        byId("calendarYear").addEventListener("change", event => {
+            calendar.year = event.target.value;
+            calendar.month = "all";
+            renderCalendar();
+        });
+        byId("calendarMonths").addEventListener("click", event => {
+            const button = event.target.closest("[data-period]");
+            if (!button) return;
+            calendar.month = button.dataset.period;
+            renderCalendar();
+            byId("calendarMonths").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+        });
+        byId("calendarSearch").addEventListener("input", renderCalendarTable);
         els.sidebarChannelSwitch.innerHTML = [totalChannel, ...CONFIG.channels].map(channel =>
             '<button data-choose="' + channel.key + '" style="' + channelStyle(channel) + '"><i></i>' +
             (channel.key === "all" ? "全部渠道" : channel.label) + '</button>').join("");

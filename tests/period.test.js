@@ -8,7 +8,7 @@ const code = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
 const api = vm.runInNewContext(code.split("    function initNavigation()")[0] + `
     return { CONFIG, state, buildPeriodDashboards, normalizeRecord, calculateGrowth,
         csvUrlForSheet, parseChannelCsv, getTarget, storeMonthlyMetric, promoInMonth,
-        currentProfile, normalizeRequestPlan, formatProductPrice };
+        currentProfile, normalizeRequestPlan, formatProductPrice, parsePromoCsv, coversPeriod };
 })();`, {
     window: {}, document: { getElementById() {}, querySelector() {} },
     // Simple unquoted fixtures exercise header handling without a network dependency.
@@ -110,4 +110,53 @@ test("edits to the POP plan and sample requests take precedence over the default
     assert.equal(api.normalizeRequestPlan({ rows: [] }).rows.length, 0);
     assert.equal(api.formatProductPrice(149.959), "$149.95");
     assert.equal(api.formatProductPrice(101), "$101.00");
+});
+
+const calendarHeader = "年份,活动,开始时间,结束时间,产品,SKU,折前价,取整折后价,折扣力度";
+
+test("the shared calendar counts a cross-month promotion once and ignores empty year placeholders", () => {
+    const { rows, skipped } = api.parsePromoCsv([calendarHeader,
+        "2027,Sale,1.21,2.3,Alpha,A101,159.95,109.95,31%",
+        "2027,,1.1,1.18,Beta,B102,169.95,129.95,24%",
+        "2027,,,,,,,,",
+        "2027,,2.15,2.21,Charlie,C103,179.95,124.95,31%"
+    ].join("\n"));
+    assert.equal(skipped.length, 0);
+    assert.equal(rows.length, 3);
+    assert.equal(rows.filter(row => api.coversPeriod(row, "2027-01")).length, 2);
+    assert.equal(rows.filter(row => api.coversPeriod(row, "2027-02")).length, 2);
+    assert.equal(rows[0].start, "2027-01-01");
+    assert.equal(rows[1].end, "2027-02-03");
+    assert.equal(rows[1].discount, 0.31);
+    assert.equal(rows[1].offer, 109.95);
+    assert.equal(rows[2].activity, "");
+});
+
+test("labels are shared only within a continuous group with the same dates", () => {
+    const { rows, skipped } = api.parsePromoCsv([calendarHeader,
+        "2027,Event,2.4,2.15,Product 1,T100,159.95,109.95,31%",
+        "2027,,2.4,2.15,Product 2,T101,$179.95,,",
+        "2027,,2.15,2.28,Product 3,T102,179.95,0,1",
+        "2027,,2.29,2.31,Product 4,T103,199.95,100,50%"
+    ].join("\n"));
+    assert.equal(rows[1].activity, "Event");
+    assert.equal(rows[1].price, 179.95);
+    assert.equal(rows[1].offer, null);
+    assert.equal(rows[1].discount, null);
+    assert.equal(rows[2].activity, "");
+    assert.equal(rows[2].offer, 0);
+    assert.equal(skipped.length, 1);
+    assert.throws(() => api.parsePromoCsv("Not a calendar"));
+});
+
+test("calendar supports new years and Google date cells without hardcoded year limits", () => {
+    const { rows } = api.parsePromoCsv([calendarHeader,
+        "2027,Holiday,12.26,1.2,Alpha,A101,120,90,25%",
+        "2028,Event,2/28/2028,2028-02-29,Beta,B102,200,150,0.25"
+    ].join("\n"));
+    assert.equal(rows.length, 2);
+    assert.equal(rows[0].end, "2028-01-02");
+    assert.equal(api.coversPeriod(rows[0], "2028-01"), true);
+    assert.equal(rows[1].end, "2028-02-29");
+    assert.equal(rows[1].discount, 0.25);
 });

@@ -123,7 +123,7 @@ select, input[type="search"], #refreshBtn {
 .view, .stack, .workspace { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--gap); }
 .view { animation: enter .25s ease-out; }
 @keyframes enter { from { opacity: .6; transform: translateY(4px); } }
-#dataNotice, #storageNotice {
+#dataNotice, #storageNotice, #calendarWarning {
     border-left: 3px solid #d2902d; padding: 8px 14px; border-radius: 4px;
     background: #fff7e6; font-size: 13px; color: #805420; overflow-wrap: anywhere;
 }
@@ -235,6 +235,21 @@ td [data-choose]:hover { text-decoration: underline; }
 .full-mix-table th:nth-child(2) { z-index: 3; background: #f3f6f6; }
 .full-mix-table td, .full-mix-table th { padding: 10px 8px; }
 .promo-filter-bar { margin-bottom: 18px; }
+#calendarWarning { margin-bottom: 16px; }
+#calendarStatus { font-size: 12px; color: var(--muted); }
+#refreshCalendar { border: 1px solid #c8dfdc; background: #f2faf9; color: var(--teal); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+#refreshCalendar:hover { background: #e1f4f1; }
+#calendarFilters { border-top: 1px solid var(--line); padding-block: 16px 10px; }
+#calendarMonths { margin: 0; gap: 5px; }
+#calendarMonths button { padding: 6px 12px; }
+#calendarMonths button:not(.active):hover { background: #edf7f6; }
+#calendarSearch { margin-left: auto; width: 215px; }
+#calendarTable :is(td,th):nth-child(n+6) { text-align: right; }
+#calendarTable strong { color: var(--teal); }
+.calendar-empty, .marketing-empty { text-align: center; padding: 50px 16px; color: var(--muted); }
+.marketing-empty { min-height: min(50vh,410px); display: grid; place-items: center; align-content: center; gap: 13px; background: radial-gradient(ellipse at top,#effaf8,white 65%); }
+.marketing-empty svg { color: var(--teal); }
+.marketing-empty h2 { color: var(--ink); }
 .promo-filter-bar .metric-btn.active { color: white; background: var(--teal); }
 .promo-model-cell { white-space: normal; min-width: 200px; }
 .top-action-grid { grid-template-columns: minmax(260px,.8fr) minmax(0,1.7fr); align-items: start; }
@@ -302,6 +317,8 @@ footer { display: flex; justify-content: space-between; align-items: start; colo
     #leaders { min-height: 190px; }
     #homeTrend { height: 196px; }
     .masthead, .page-title, .tools { gap: 7px; }
+    #calendarSearch { width: 100%; }
+    #calendarMonths button { padding: 6px 9px; }
     h1 { font-size: 18px; }
     #scopeLabel { padding-left: 7px; font-size: 12px; }
     #salesBasis, #cutoff, #refreshBtn { height: 32px; padding: 5px 6px; font-size: 12px; }
