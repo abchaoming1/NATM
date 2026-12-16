@@ -2790,10 +2790,10 @@
             return;
         }
         const plan = ensurePopPlan();
-        const inBusiness = route().part === "popUpdates";
-        const target = byId(inBusiness ? "popUpdates" : "launchAndPop");
+        const standalone = route().page === "popUpdates";
+        const target = byId(standalone ? "popUpdates" : "launchAndPop");
         if (els.popPlanPanel.parentElement !== target) target.append(els.popPlanPanel);
-        const key = inBusiness ? state.activeChannelKey : "all";
+        const key = standalone ? state.activeChannelKey : "all";
         const matches = row => popMatchesChannel(row.channel, key);
         const combos = plan.currentCombos.filter(matches);
         const updates = plan.updates.filter(matches);
@@ -2872,7 +2872,7 @@
             els.popPlanEditorHeading.textContent = rowId ? "编辑 POP 内容" : "新增 POP 内容";
         }
         els.popPlanTypeInput.value = type;
-        const defaultChannel = route().part === "popUpdates" && state.activeChannelKey !== "all"
+        const defaultChannel = route().page === "popUpdates" && state.activeChannelKey !== "all"
             ? getChannelConfig(state.activeChannelKey).label : "";
         els.popPlanChannelInput.value = rowId ? (isCombo ? combo.channel : update.channel) : defaultChannel;
         els.popPlanFormatInput.value = combo.popFormat || "";
@@ -3616,6 +3616,15 @@
             "</tr></thead><tbody>" + rows.join("") + "</tbody>";
     }
 
+    function channelProgress(dashboard, metric) {
+        const value = year => dashboard.samePeriodKeys[year].some(key => dashboard.reported.has(key))
+            ? dashboard.samePeriodByYear[year][metric] : null;
+        const base = value(2024);
+        const prior = value(2025);
+        const current = value(2026);
+        return { prior, current, priorGrowth: calculateGrowth(prior, base), growth: calculateGrowth(current, prior) };
+    }
+
     function renderChannelComparison() {
         const metric = state.compareMetric;
         const metricName = metric === "qty" ? "销量" : "销售额";
@@ -3628,7 +3637,8 @@
             ? ["渠道", "2024 全年", "2025 全年", "2025 同比", "2026 目标", "目标同比", "2025 同期", "2026 累计", "累计同比"]
             : isStore
                 ? ["渠道", "在售门店", "累计销量", "单店单月销量", "累计销售额", "单店单月销售额", "动销 SKU"]
-                : ["渠道", "已录入至", "累计" + metricName, "同比", "年度目标", "达成率", "距目标", getActiveDashboard().latestMonthKey + " " + metricName];
+                : ["渠道", "已录入至", "2025 同期" + metricName, "2025 同比", "2026 累计" + metricName, "2026 同比",
+                    "年度目标", "达成率", "距目标", getActiveDashboard().latestMonthKey + " " + metricName];
         const rows = CONFIG.channels.map(channel => {
             const dashboard = state.dashboards[channel.key];
             const key = channel.key;
@@ -3647,22 +3657,22 @@
                     "</td><td>" + formatNumber(info.salesQty) + "</td><td><b>" + percentage(info.rate) +
                     "</b></td><td>" + coverage + missing + "</td></tr>";
             }
-            const prior = dashboard.samePeriodByYear[2025][metric];
-            const [old, previous, current] = CONFIG.focusYears.map(year => dashboard.yearlyTotals[year][metric]);
+            const { prior, current, priorGrowth, growth } = channelProgress(dashboard, metric);
+            const [old, previous] = CONFIG.focusYears.map(year => dashboard.yearlyTotals[year][metric]);
             const actual = dashboard.yearlyTotals[2026];
             const months = dashboard.latestMonthNumber;
             const fmt = value => metricValue(metric, value);
-            const ratio = current / target;
+            const ratio = current == null ? null : current / target;
             const cells = isYear
                 ? [fmt(old), fmt(previous), renderDelta(calculateGrowth(previous, old)), fmt(target),
-                    renderDelta(calculateGrowth(target, previous)), fmt(prior), fmt(current), renderDelta(calculateGrowth(current, prior))]
+                    renderDelta(calculateGrowth(target, previous)), fmt(prior), fmt(current), renderDelta(growth)]
                 : isStore
                     ? [CONFIG.storeCounts[key], formatNumber(actual.qty), formatNumber(storeMonthlyMetric(actual.qty, key, months), 1),
                         formatCurrency(actual.sales), formatCurrency(storeMonthlyMetric(actual.sales, key, months), 1),
                         countSoldSkusForMonths(dashboard.skuMonthly, dashboard.yearKeys[2026])]
-                    : [state.latest[key], '<b>' + fmt(current) + '</b>', renderDelta(calculateGrowth(current, prior)), fmt(target),
-                        '<div class="progress">' + progressBar(ratio, channel.accent) + percentage(ratio) + '</div>',
-                        current > target ? "超出 " + fmt(current - target) : fmt(target - current),
+                    : [state.latest[key], fmt(prior), renderDelta(priorGrowth), '<b>' + fmt(current) + '</b>', renderDelta(growth), fmt(target),
+                        ratio == null ? "—" : '<div class="progress">' + progressBar(ratio, channel.accent) + percentage(ratio) + '</div>',
+                        current == null ? "—" : current > target ? "超出 " + fmt(current - target) : fmt(target - current),
                         dashboard.reported.has(dashboard.latestMonthKey) ? fmt(dashboard.latestMonth[metric]) : "—"];
             return start + cells.map(value => "<td>" + value + "</td>").join("") + "</tr>";
         });
@@ -3682,7 +3692,7 @@
         byId("summaryNote").textContent = isStore
             ? "按所选期间累计值 ÷ 在售门店数 ÷ 累计自然月数计算。NFM 按 3 家在售门店计算。"
             : isYear ? "目标同比以 2025 全年为基数，累计同比以 2025 同期为基数。"
-                : "点击渠道名称切换分析范围。同比按相同月份计算，达成率按全年目标计算。";
+                : "点击渠道名称切换分析范围。2025 同比对比 2024 同期，2026 同比对比 2025 同期，均从 1 月累计至所选月份。达成率按全年目标计算。";
     }
 
     function renderOverview(dashboard) {
@@ -4453,7 +4463,7 @@
     const subviews = {
         promoSection: ["sharedCalendar", "promoCalendarPanel"],
         matrixSection: ["skuMultiTrendPanel", "skuSummarySection", "skuTrendSection"],
-        businessSection: ["businessOverviewGrid", "fullProductMixPanel", "channelStrategyGrid", "popUpdates"],
+        businessSection: ["businessOverviewGrid", "fullProductMixPanel", "channelStrategyGrid"],
         planSection: ["launchAndPop", "businessSupportGrid"],
         actionSection: ["topActionGrid", "executionSection"]
     };
@@ -4488,7 +4498,7 @@
         const shared = part === "sharedCalendar" || page === "marketingSection";
         byId("scopeLabel").textContent = shared ? "四渠道共用" : page === "planSection" ? "全渠道计划" :
             active.key === "all" ? "全部渠道" : active.label;
-        const hideSales = page === "promoSection" || page === "marketingSection" || part === "popUpdates";
+        const hideSales = page === "promoSection" || page === "marketingSection" || page === "popUpdates";
         els.statusBadge.hidden = hideSales;
         els.refreshBtn.hidden = hideSales;
         byId("salesFooter").hidden = hideSales;
@@ -4553,7 +4563,7 @@
         if (part === "executionSection") renderExecutionGrid();
         if (part === "promoCalendarPanel") renderPromoCalendarPanel();
         if (part === "launchAndPop") renderLaunchPlanPanel();
-        if (part === "launchAndPop" || part === "popUpdates") renderPopPlanPanel();
+        if (part === "launchAndPop" || page === "popUpdates") renderPopPlanPanel();
         if (part === "businessSupportGrid") renderBusinessSupportGrid();
         resizeCharts();
     }

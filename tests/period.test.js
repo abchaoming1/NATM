@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 const code = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
 const api = vm.runInNewContext(code.split("    function initNavigation()")[0] + `
-    return { CONFIG, state, buildPeriodDashboards, normalizeRecord, calculateGrowth,
+    return { CONFIG, state, buildPeriodDashboards, normalizeRecord, calculateGrowth, channelProgress,
         csvUrlForSheet, parseLedger, buildReturnBreakdown, getTarget, storeMonthlyMetric, promoInMonth,
         currentProfile, normalizeRequestPlan, formatProductPrice, parsePromoCsv, coversPeriod,
         normalizePopPlan, popMatchesChannel };
@@ -145,6 +145,23 @@ test("common cutoff excludes future sales, compares the same months and preserve
     assert.equal(api.storeMonthlyMetric(42, "nfm", 7), 2);
     assert.equal(api.getTarget("all").qty, 13100);
     assert.equal(api.getTarget("all").sales, 1160000);
+});
+
+test("target progress compares the same months across all three years for either metric", () => {
+    const records = [
+        row(2024, 1, "S820", 10, 100), row(2024, 12, "S820", 10, 100),
+        row(2025, 2, "S820", 12, 150), row(2025, 4, "POP", 3, 0), row(2025, 12, "S820", 15, 250),
+        row(2026, 1, "S820", 9, 180), row(2026, 12, "S820", 21, 420)
+    ];
+    const progress = (month, metric, products = false) => api.channelProgress(
+        api.buildPeriodDashboards({ nfm: records }, "2026-" + month, products).nfm, metric);
+    assert.deepEqual({ ...progress("06", "qty") }, { prior: 15, current: 9, priorGrowth: 0.5, growth: -0.4 });
+    assert.deepEqual({ ...progress("06", "sales") }, { prior: 150, current: 180, priorGrowth: 0.5, growth: 0.2 });
+    assert.deepEqual({ ...progress("12", "sales") }, { prior: 400, current: 600, priorGrowth: 1, growth: 0.5 });
+    assert.deepEqual({ ...progress("06", "qty", true) }, { prior: 12, current: 9, priorGrowth: 0.2, growth: -0.25 });
+    assert.deepEqual({ ...progress("01", "qty") }, { prior: null, current: 9, priorGrowth: null, growth: null });
+    const zero = api.buildPeriodDashboards({ abt: [row(2024, 1, "S820", 1, 50), row(2025, 1, "S820", 0, 0)] }, "2026-01");
+    assert.deepEqual({ ...api.channelProgress(zero.abt, "sales") }, { prior: 0, current: null, priorGrowth: -1, growth: null });
 });
 
 test("missing source cannot be displayed as the combined NATM total", () => {
