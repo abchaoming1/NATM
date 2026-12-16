@@ -149,6 +149,22 @@ select, input[type="search"], #refreshBtn {
 .return-details { color: var(--teal); text-align: left; font-weight: 500; }
 .return-details:hover { text-decoration: underline; }
 #summaryMode { flex-wrap: wrap; }
+#returnStats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding-inline: 0; }
+#returnStats .stat:last-child strong { font-size: clamp(20px,2vw,30px); color: var(--teal); }
+#returnTrend { height: 230px; }
+#returnChannels { display: grid; margin-top: 10px; }
+#returnChannels button {
+    display: grid; grid-template-columns: 1fr 1fr 1.3fr .95fr; text-align: right;
+    gap: 6px; padding: 13px 8px; font-size: 13px; border-radius: 0;
+    border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums;
+}
+#returnChannels button b { display: flex; align-items: center; gap: 6px; }
+#returnChannels button:hover, #returnChannels button[aria-pressed="true"] { background: var(--channel-soft); border-radius: 7px; }
+#returnChannels button small { grid-column: 2 / -1; font-size: 12px; color: var(--muted); }
+#returnChannels button strong { color: var(--channel-accent); }
+#returnSkuTable :is(td,th):not(:first-child) { text-align: right; }
+#returnSkuTable .track { display: block; width: clamp(60px,12vw,170px); }
+#returnSkuTable td:last-child .progress { display: grid; grid-template-columns: max-content 52px; }
 .delta { font-size: 12px; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
 .delta.neutral { color: var(--muted); background: #f1f4f4; }
 .track { display: block; height: 6px; border-radius: 6px; background: #eaf0f1; overflow: hidden; }
@@ -294,6 +310,8 @@ footer { display: flex; justify-content: space-between; align-items: start; colo
     .stat { padding: 16px; }
     .stat:nth-child(4) { border-left: 0; }
     .stat:nth-child(n+4) { border-top: 1px solid var(--line); }
+    #returnStats .stat:last-child { border-top: none; border-left: 1px solid var(--line); }
+    #returnStats .stat { padding-block: 0; }
 }
 @media (max-width: 1130px) {
     :root { --rail: 175px; --edge: 17px; --gap: 14px; }
@@ -328,6 +346,10 @@ footer { display: flex; justify-content: space-between; align-items: start; colo
     :root { --edge: 12px; --gap: 12px; }
     .workspace { padding-top: 12px; }
     #kpiGrid { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0; }
+    #returnStats { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0; }
+    #returnChannels button { padding: 11px 4px; }
+    #returnSkuTable .track { display: none; }
+    #returnSkuTable td:last-child .progress { grid-template-columns: 1fr; }
     .stat { padding: 14px; gap: 5px; }
     .stat > strong { font-size: clamp(22px,5.8vw,28px); }
     .stat:nth-child(odd) { border-left: 0; }
@@ -374,7 +396,7 @@ footer { display: flex; justify-content: space-between; align-items: start; colo
     .masthead .tools:has(#salesBasis[hidden]) .status-badge { font-size: 0; line-height: 1; }
     .masthead .tools:has(#salesBasis:not([hidden])) .status-badge::before { margin-right: 5px; }
     .masthead .status-badge::before { margin: 0; }
-    #workspaceNav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+    #workspaceNav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
     #workspaceNav a { font-size: 12px; padding: 6px 2px; justify-content: center; }
     #sidebarChannelSwitch { justify-content: space-between; }
     #sidebarChannelSwitch button { padding: 5px 6px; }

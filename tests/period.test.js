@@ -7,7 +7,7 @@ const vm = require("node:vm");
 const code = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
 const api = vm.runInNewContext(code.split("    function initNavigation()")[0] + `
     return { CONFIG, state, buildPeriodDashboards, normalizeRecord, calculateGrowth,
-        csvUrlForSheet, parseLedger, getTarget, storeMonthlyMetric, promoInMonth,
+        csvUrlForSheet, parseLedger, buildReturnBreakdown, getTarget, storeMonthlyMetric, promoInMonth,
         currentProfile, normalizeRequestPlan, formatProductPrice, parsePromoCsv, coversPeriod,
         normalizePopPlan, popMatchesChannel };
 })();`, {
@@ -76,6 +76,37 @@ test("return rate matches channel-months, distinguishes missing and zero, and ne
         { nfm: [row(2026, 1, "S820", 0, 0)], abt: returns.abt });
     assert.equal(zeros.nfm.returns.rate, 0);
     assert.equal(zeros.abt.returns.rate, null);
+});
+
+test("return trend and SKU breakdown reconcile across channels, adjustments, filters and missing values", () => {
+    const orders = [row(2026, 1, "S820", 100, 1000), row(2026, 3, "T921", 50, 800)];
+    const sales = { nfm: orders, abt: orders, rcw: orders, bsm: orders };
+    const returns = api.parseLedger([returnsHeader,
+        "BSM,2026,1,S820-BK,S820,-5,-70,", "BSM,2026,1,S820-BK,S820,1,10,",
+        "BSM,2026,1,S820-WT,S820,-1,-5,", "BSM,2026,2,,POP,0,0,",
+        "BSM,2026,3,,T921,,-15,", "Abt,2026,1,S820-WT,S820,-2,-25,",
+        "Abt,2026,3,,T921,-1,,", "Abt,2026,4,,T921,-3,-100,"
+    ].join("\n"), sheets.returns);
+    const d = api.buildPeriodDashboards(sales, "2026-03", false, returns);
+    const data = api.buildReturnBreakdown([d.bsm, d.abt], d.all.yearKeys[2026], "sku", "qty");
+    assert.equal(d.all.returns.amount, 105);
+    assert.equal(d.all.returns.quantity, 8);
+    assert.equal(d.nfm.returns.amount, null);
+    assert.equal(d.all.returns.rate, 8 / 250);
+    assert.deepEqual([...data.series[0].data], [5, 0, null]);
+    assert.deepEqual([...data.series[1].data], [2, null, 1]);
+    assert.equal(data.ranking[0].name, "S820");
+    assert.equal(data.ranking[0].qty, 7);
+    assert.equal(data.ranking[0].sales, 90);
+    assert.equal(data.ranking[0].channels.size, 2);
+    const individual = api.buildReturnBreakdown([d.bsm], d.bsm.yearKeys[2026], "specificSku", "sales");
+    assert.deepEqual([...individual.series[0].data], [65, 0, 15]);
+    assert.equal(individual.ranking[0].name, "S820-BK");
+    assert.equal(individual.ranking[1].qty, null);
+    const filtered = api.buildPeriodDashboards(sales, "2026-02", true, returns);
+    assert.equal(filtered.all.returns.amount, 90);
+    assert.equal(filtered.bsm.returns.months.join(","), "1");
+    assert.equal(api.buildReturnBreakdown([d.nfm], d.nfm.yearKeys[2026], "sku", "sales").series.length, 0);
 });
 
 test("net totals include adjustments, amount-only rows, quantity-only rows and returns exactly once", () => {

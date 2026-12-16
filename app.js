@@ -396,6 +396,8 @@
         sources: {},
         returns: {},
         returnsFailed: false,
+        returnMetric: "qty",
+        returnLevel: "sku",
         latest: {},
         failed: [],
         cutoff: "",
@@ -607,10 +609,15 @@
 
     function returnSummary(records, dashboard, productsOnly) {
         const months = new Set();
+        const rows = [];
         let quantity = 0;
+        let amount = null;
         for (const row of records || []) {
-            if (row.year !== 2026 || row.monthKey > dashboard.latestMonthKey || !row.hasQty) continue;
+            if (row.year !== 2026 || row.monthKey > dashboard.latestMonthKey) continue;
             if (productsOnly && !isBaseProductSku(row.sku)) continue;
+            rows.push(row);
+            if (row.hasAmount) amount = (amount ?? 0) + row.sales;
+            if (!row.hasQty) continue;
             months.add(row.monthKey);
             quantity += row.qty;
         }
@@ -618,6 +625,7 @@
         const keys = [...months].sort();
         const salesQty = sumMetrics(dashboard.monthlyTotals, keys).qty;
         return {
+            rows, amount: amount == null ? null : Math.abs(amount),
             months: keys.map(key => Number(key.slice(-2))),
             quantity: Math.abs(quantity), salesQty,
             rate: salesQty > 0 ? Math.abs(quantity) / salesQty : null,
@@ -641,7 +649,9 @@
             const covered = CONFIG.channels.filter(c => dashboards[c.key].returns.months.length);
             const quantity = covered.reduce((sum, c) => sum + dashboards[c.key].returns.quantity, 0);
             const salesQty = covered.reduce((sum, c) => sum + dashboards[c.key].returns.salesQty, 0);
+            const amounts = CONFIG.channels.map(c => dashboards[c.key].returns.amount).filter(Number.isFinite);
             dashboards.all.returns = {
+                amount: amounts.length ? amounts.reduce((sum, value) => sum + value, 0) : null,
                 covered: covered.map(c => c.label), quantity, salesQty,
                 rate: salesQty > 0 ? quantity / salesQty : null
             };
@@ -1324,7 +1334,8 @@
         const qtyFields = sheet ? [sheet.quantity] : ["Total Quantity Sold", "Qty"];
         const salesFields = sheet ? [sheet.amount] : ["Total Sales", "Sales"];
         const hasQty = qtyFields.some(field => /\d/.test(row[field] ?? ""));
-        if (!hasQty && !salesFields.some(field => /\d/.test(row[field] ?? ""))) return null;
+        const hasAmount = salesFields.some(field => /\d/.test(row[field] ?? ""));
+        if (!hasQty && !hasAmount) return null;
         const qty = parseNumberFromFields(row, qtyFields);
         const sales = parseNumberFromFields(row, salesFields);
 
@@ -1337,7 +1348,7 @@
             rawSku: primarySku,
             sku: baseSku(primarySku),
             specificSku: specificSku || primarySku,
-            hasQty,
+            hasQty, hasAmount,
             qty: qty,
             sales: sales
         };
@@ -3664,6 +3675,7 @@
             const summary = info.rate == null ? "" : active.channel.label + "：" + formatNumber(info.quantity) +
                 " 件 ÷ " + formatNumber(info.salesQty) + " 件 = " + percentage(info.rate) + "。";
             byId("summaryNote").textContent = summary + "仅统计已录入退货件数的渠道和月份。无销售记录时保留退货件数，分母为零时不计算退货率。";
+            byId("summaryNote").insertAdjacentHTML("beforeend", ' <a href="#returnsSection">查看退货趋势和 SKU 排名 →</a>');
             return;
         }
         byId("summaryTitle").textContent = isStore ? "单店效率" : (isYear ? "渠道年度对比" : "渠道达成进度");
@@ -3684,6 +3696,130 @@
             '<button data-preview="' + escapeHtml(item.id) + '"><span>' + escapeHtml(item.channel || "通用") +
             '</span><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.status || "待处理") +
             '</small></button>').join("") || "当前范围内暂无待办";
+    }
+
+    function buildReturnBreakdown(channels, months, level, metric) {
+        const skus = new Map();
+        const series = [];
+        for (const { channel, returns: info } of channels) {
+            const monthly = new Map();
+            // Sign each channel once so reversals offset its returns instead of inflating them.
+            const direction = field => info.rows.reduce((sum, row) => sum + row[field], 0) > 0 ? 1 : -1;
+            const sign = { qty: direction("qty"), sales: direction("sales") };
+            for (const row of info.rows) {
+                const name = row[level] || row.sku;
+                if (!skus.has(name)) skus.set(name, { name, qty: null, sales: null, channels: new Set() });
+                const item = skus.get(name);
+                item.channels.add(channel.label);
+                for (const field of ["qty", "sales"]) {
+                    if (!(field === "qty" ? row.hasQty : row.hasAmount)) continue;
+                    const value = sign[field] * row[field];
+                    item[field] = (item[field] ?? 0) + value;
+                    if (field === metric) monthly.set(row.monthKey, (monthly.get(row.monthKey) ?? 0) + value);
+                }
+            }
+            if (monthly.size) series.push({
+                name: channel.label, color: channel.accent,
+                data: months.map(key => monthly.get(key) ?? null)
+            });
+        }
+        const ranking = [...skus.values()].sort((a, b) =>
+            (b[metric] ?? -Infinity) - (a[metric] ?? -Infinity) || a.name.localeCompare(b.name));
+        return { series, ranking };
+    }
+
+    function renderReturnTrend(months, series, metric, empty) {
+        const chart = state.charts.returns ||= echarts.init(byId("returnTrend"));
+        const value = n => metricValue(metric, n);
+        const totals = months.map((_, i) => {
+            const values = series.map(item => item.data[i]).filter(Number.isFinite);
+            return values.length ? values.reduce((sum, n) => sum + n, 0) : null;
+        });
+        chart.setOption({
+            animationDuration: 300,
+            title: { show: !series.length, text: empty, left: "center", top: "middle",
+                textStyle: { fontSize: 13, fontWeight: 400, color: CONFIG.colors.muted } },
+            legend: { top: 4, left: 0, icon: "roundRect", itemWidth: 12, itemHeight: 9, selectedMode: false },
+            grid: { left: 0, right: 8, top: 47, bottom: 4, containLabel: true },
+            tooltip: {
+                trigger: "axis", confine: true, axisPointer: { type: "shadow" },
+                formatter: points => {
+                    const i = points[0]?.dataIndex;
+                    if (i == null) return "";
+                    const lines = points.map(p => p.marker + " " + p.seriesName + "　" +
+                        (p.value == null ? "未录入" : value(p.value)));
+                    return [months[i], ...lines, "合计　" + value(totals[i])].join("<br>");
+                }
+            },
+            xAxis: { type: "category", show: !!series.length, data: months.map(key => Number(key.slice(-2)) + "月"),
+                axisLine: { show: false }, axisTick: { show: false },
+                axisLabel: { color: (_, i) => totals[i] == null ? "#96a5ad" : CONFIG.colors.muted } },
+            yAxis: { type: "value", show: !!series.length, splitNumber: 4, minInterval: 1,
+                axisLabel: { color: CONFIG.colors.muted, formatter: value },
+                splitLine: { lineStyle: { color: "#e7edee", type: "dashed" } } },
+            series: series.map((item, index) => ({
+                name: item.name, type: "bar", stack: "returns", barMaxWidth: 45,
+                label: {
+                    show: true, position: "top", color: CONFIG.colors.muted, fontSize: 11,
+                    formatter: ({ dataIndex: i }) => item.data[i] == null || series.slice(index + 1).some(s => s.data[i] != null)
+                        ? "" : value(totals[i])
+                },
+                labelLayout: { hideOverlap: true },
+                itemStyle: { color: item.color }, data: item.data
+            }))
+        }, true);
+        const reported = months.flatMap((key, i) => totals[i] == null ? [] : [Number(key.slice(-2))]);
+        byId("returnTrendNote").textContent = reported.length
+            ? "已录入：" + reported.join("、") + " 月。未录入的月份不按零计算。"
+            : "可切换渠道或调整累计截止月。";
+    }
+
+    function renderReturnAnalysis(dashboard) {
+        const info = dashboard.returns;
+        const metric = state.returnMetric;
+        const months = dashboard.yearKeys[2026];
+        const channels = visibleChannels().map(c => state.dashboards[c.key]);
+        const empty = state.returnsFailed ? "退货数据读取失败，请刷新" : "所选范围暂无退货记录";
+        const { series, ranking } = buildReturnBreakdown(channels, months, state.returnLevel, metric);
+        const covered = channels.filter(c => c.returns.months.length);
+        const hasQty = covered.length > 0;
+        const stats = [
+            ["退货件数", hasQty ? formatNumber(info.quantity) : "—", periodText(dashboard.latestMonthNumber)],
+            ["退货金额", metricValue("sales", info.amount), "美元 · 按已录入金额"],
+            ["退货率", percentage(info.rate), !hasQty ? "按件数计算" : info.salesQty > 0 ?
+                formatNumber(info.quantity) + " 件 ÷ " + formatNumber(info.salesQty) + " 件" : "同期无有效销量"],
+            ["数量覆盖", info.covered ? covered.length + " / " + channels.length + " 渠道" : info.months.length + " / " + months.length + " 个月",
+                state.returnsFailed ? "读取失败" : !hasQty ? "未录入退货件数" : info.covered ? info.covered.join("、") : "已录入退货月份"]
+        ];
+        byId("returnStats").innerHTML = stats.map(([label, number, note]) =>
+            '<div class="stat"><span>' + label + '</span><strong>' + (state.returnsFailed ? "—" : number) +
+            '</strong><div>' + note + '</div></div>').join("");
+        selectMetric("returnMetric", metric);
+        selectMetric("returnLevel", state.returnLevel);
+        renderReturnTrend(months, series, metric, ranking.length ? "所选指标暂无数据" : empty);
+        byId("returnChannels").innerHTML = CONFIG.channels.map(channel => {
+            const data = state.dashboards[channel.key]?.returns;
+            const active = channel.key === dashboard.channel.key;
+            const details = data?.rows.length
+                ? '<span>' + (data.months.length ? formatNumber(data.quantity) + " 件" : "—") +
+                    '</span><span>' + metricValue("sales", data.amount) + '</span><strong>' + percentage(data.rate) + '</strong>'
+                : '<small>' + (state.returnsFailed || !data ? "读取失败" : "未录入") + '</small>';
+            return '<button data-choose="' + channel.key + '" aria-pressed="' + active + '" style="' + channelStyle(channel) +
+                '"><b><i></i>' + channel.label + '</b>' + details + '</button>';
+        }).join("");
+        const total = metric === "qty" ? info.quantity : info.amount;
+        const label = metric === "qty" ? "件数" : "金额";
+        byId("returnRankTitle").textContent = "SKU 退货排名 · 按" + label;
+        const rows = ranking.map((item, index) => {
+            const share = total > 0 && item[metric] != null ? item[metric] / total : null;
+            return '<tr><td><b>' + escapeHtml(item.name) + '</b></td><td>' + (item[metric] == null ? "—" : index + 1) +
+                '</td><td>' + [...item.channels].join("、") + '</td><td>' + metricValue("qty", item.qty) +
+                '</td><td>' + metricValue("sales", item.sales) + '</td><td><div class="progress">' +
+                (share == null ? "" : progressBar(share, dashboard.channel.accent)) + percentage(share) + '</div></td></tr>';
+        });
+        byId("returnSkuTable").innerHTML = tableMarkup(["SKU", "排名", "渠道", "退货件数", "退货金额", "退货" + label + "占比"],
+            rows.length ? rows : ['<tr><td colspan="6">' + empty + '</td></tr>']);
+        byId("returnRankNote").textContent = "占比 = 该 SKU 退货" + label + " ÷ 所选范围退货总" + label + "，不代表该 SKU 的退货率。";
     }
 
     function renderAnnualBreakdown(dashboard) {
@@ -4391,6 +4527,7 @@
             return;
         }
         if (page === "overviewSection") renderOverview(dashboard);
+        if (page === "returnsSection") renderReturnAnalysis(dashboard);
         if (page === "monthlySection") {
             renderMonthlyOverview(dashboard);
             renderAnnualBreakdown(dashboard);
@@ -4466,8 +4603,16 @@
     }
 
     function initNavigation() {
-        for (const [id, sheet] of [["sheetLink", CONFIG.sheets.sales], ["returnsLink", CONFIG.sheets.returns]]) {
+        for (const [id, sheet] of [["sheetLink", CONFIG.sheets.sales], ["returnsLink", CONFIG.sheets.returns], ["returnSource", CONFIG.sheets.returns]]) {
             byId(id).href = "https://docs.google.com/spreadsheets/d/" + CONFIG.workbookId + "/edit#gid=" + sheet.gid;
+        }
+        for (const id of ["returnMetric", "returnLevel"]) {
+            byId(id).addEventListener("click", event => {
+                const button = event.target.closest("[data-mode]");
+                if (!button) return;
+                state[id] = button.dataset.mode;
+                renderReturnAnalysis(getActiveDashboard());
+            });
         }
         byId("refreshCalendar").addEventListener("click", loadCalendar);
         byId("calendarYear").addEventListener("change", event => {
