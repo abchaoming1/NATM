@@ -7,7 +7,7 @@ const vm = require("node:vm");
 const code = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
 const api = vm.runInNewContext(code.split("    function initNavigation()")[0] + `
     return { CONFIG, state, buildPeriodDashboards, normalizeRecord, calculateGrowth,
-        csvUrlForSheet, parseChannelCsv, getTarget, storeMonthlyMetric, promoInMonth,
+        csvUrlForSheet, parseLedger, getTarget, storeMonthlyMetric, promoInMonth,
         currentProfile, normalizeRequestPlan, formatProductPrice, parsePromoCsv, coversPeriod,
         normalizePopPlan, popMatchesChannel };
 })();`, {
@@ -23,19 +23,59 @@ const api = vm.runInNewContext(code.split("    function initNavigation()")[0] + 
 });
 const row = (Year, Month, SKU, Qty, Sales) => api.normalizeRecord({ Year, Month, SKU, Qty, Sales });
 
-test("source uses the full sheet export, stable gid and the first sales record", () => {
-    const channel = api.CONFIG.channels.find(c => c.key === "nfm");
-    const url = new URL(api.csvUrlForSheet(channel.gid, 1));
+const sheets = api.CONFIG.sheets;
+const salesHeader = "Channel,Year, Month,Specific SKU,SKU,Total Quantity Sold,Total Sales,Warehouse";
+const returnsHeader = "Channel,Year,Month,Specific SKU,SKU,Return Quantity,Return Amount,Warehouse";
+
+test("consolidated ledgers map channels, preserve specific SKUs and order months independently of rows", () => {
+    const url = new URL(api.csvUrlForSheet(sheets.sales.gid, 1));
     assert.ok(url.pathname.endsWith("/export"));
-    assert.equal(url.searchParams.get("gid"), "275506097");
-    assert.equal(url.searchParams.get("range"), "A:F");
-    const records = api.parseChannelCsv("Year, Month,Specific SKU,SKU,Total Quantity Sold,Total Sales\n2026,1,S820-BK,,8,125.5\n2026,2,S820-WT,S820,-2,-30", channel);
-    assert.equal(records.length, 2);
-    assert.equal(records[0].qty, 8);
-    assert.equal(records[0].sku, "S820");
-    assert.equal(records[1].specificSku, "S820-WT");
-    assert.throws(() => api.parseChannelCsv("<html>Sign in</html>", channel));
-    assert.throws(() => api.parseChannelCsv("Year,Month,SKU,Qty,Sales\n2025,1,S820,1,10", channel));
+    assert.equal(url.searchParams.get("gid"), "1612202601");
+    assert.equal(url.searchParams.get("range"), "A:H");
+    assert.equal(sheets.returns.gid, 1612202602);
+    const records = api.parseLedger([salesHeader, "NFM,2026,2,S820-BK,,8,125.5,",
+        " AbT ,2026,1,S820-WT,S820,3,30,", "NFM,2024,12,S803-BK,S803,2,21,",
+        "NFM,2025,1,,,,-5,", "NFM,2026,1,S820-WT,S820,-2,-30,"].join("\n"), sheets.sales);
+    assert.equal(records.nfm[0].qty, 8);
+    assert.equal(records.nfm[0].sku, "S820");
+    assert.equal(records.abt[0].specificSku, "S820-WT");
+    const d = api.buildPeriodDashboards(records, "2026-02").nfm;
+    assert.equal(d.yearlyTotals[2025].sales, -5);
+    assert.equal(d.yearlyTotals[2026].qty, 6);
+    assert.equal(d.monthKeys[0], "2024-01");
+    assert.equal(d.monthKeys.at(-1), "2026-02");
+    assert.equal(d.monthlyRows[12].monthKey, "2025-01");
+    assert.throws(() => api.parseLedger("<html>Sign in</html>", sheets.sales));
+    assert.throws(() => api.parseLedger(salesHeader, sheets.returns));
+    assert.throws(() => api.parseLedger(salesHeader + "\nXYZ,2026,1,,,1,120,", sheets.sales));
+});
+
+test("return rate matches channel-months, distinguishes missing and zero, and never subtracts returns from sales", () => {
+    const sales = {
+        nfm: [row(2026, 1, "S820", 500, 1000)], rcw: [row(2026, 1, "S820", 50, 100)],
+        abt: [row(2026, 1, "S820", 40, 100), row(2026, 2, "S820", 60, 200), row(2026, 3, "S820", 80, 300)],
+        bsm: [row(2026, 1, "S820", 20, 80), row(2026, 1, "POP", 5, 15)]
+    };
+    const returns = api.parseLedger([returnsHeader, "BSM,2026,2,,S820,-4,-5,", "BSM,2026,1,,S820,-2,-10,",
+        "Abt,2026,1,,S820,-1,-20,", "Abt,2026,1,,S820,-3,-30,", "Abt,2026,2,,S820,0,0,",
+        "Abt,2026,3,,S820,,-2,", "Abt,2026,4,,S820,-6,-30,", "BSM,2026,1,,POP,-1,0,",
+        "RCW,2025,1,,S820,-6,-60,"].join("\n"), sheets.returns);
+    const d = api.buildPeriodDashboards(sales, "2026-03", false, returns);
+    assert.equal(d.all.yearlyTotals[2026].qty, 755);
+    assert.equal(d.all.yearlyTotals[2026].sales, 1795);
+    assert.equal(d.all.returns.rate, 11 / 125);
+    assert.equal(d.all.returns.covered.join(","), "Abt,BSM");
+    assert.equal(d.nfm.returns.rate, null);
+    assert.equal(d.rcw.returns.rate, null);
+    assert.equal(d.bsm.returns.missingSales.join(","), "2");
+    assert.equal(d.abt.returns.months.join(","), "1,2");
+    assert.equal(d.abt.returns.rate, 4 / 100);
+    assert.equal(api.buildPeriodDashboards(sales, "2026-01", false, returns).abt.returns.rate, 4 / 40);
+    assert.equal(api.buildPeriodDashboards(sales, "2026-03", true, returns).all.returns.rate, 10 / 120);
+    const zeros = api.buildPeriodDashboards({ nfm: sales.nfm, abt: [] }, "2026-01", false,
+        { nfm: [row(2026, 1, "S820", 0, 0)], abt: returns.abt });
+    assert.equal(zeros.nfm.returns.rate, 0);
+    assert.equal(zeros.abt.returns.rate, null);
 });
 
 test("net totals include adjustments, amount-only rows, quantity-only rows and returns exactly once", () => {

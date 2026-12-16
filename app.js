@@ -168,17 +168,20 @@
 
     const CONFIG = {
         workbookId: WORKBOOK_ID,
-        workbookUrl: "https://docs.google.com/spreadsheets/d/" + WORKBOOK_ID + "/edit?gid=1543835087#gid=1543835087",
+        sheets: {
+            sales: { gid: 1612202601, label: "销售", quantity: "Total Quantity Sold", amount: "Total Sales" },
+            returns: { gid: 1612202602, label: "退货", quantity: "Return Quantity", amount: "Return Amount" }
+        },
         focusYears: [2024, 2025, 2026],
         startYear: 2024,
         structureStartMonth: "2026-01",
         legacyMixStart: "2025-09",
         adjustmentLabel: "未归属调整",
         channels: [
-            { key: "nfm", label: "NFM", gid: 275506097, accent: "#0f766e" },
-            { key: "rcw", label: "RCW", gid: 1543835087, accent: "#b45309" },
-            { key: "abt", label: "Abt", gid: 1561841345, accent: "#1d4ed8" },
-            { key: "bsm", label: "BSM", gid: 828676550, accent: "#b42318" }
+            { key: "nfm", label: "NFM", accent: "#0f766e" },
+            { key: "rcw", label: "RCW", accent: "#b45309" },
+            { key: "abt", label: "Abt", accent: "#1d4ed8" },
+            { key: "bsm", label: "BSM", accent: "#b42318" }
         ],
         channelProfiles: {
             nfm: {
@@ -391,6 +394,8 @@
     const state = {
         dashboards: {},
         sources: {},
+        returns: {},
+        returnsFailed: false,
         latest: {},
         failed: [],
         cutoff: "",
@@ -526,7 +531,7 @@
     function csvUrlForSheet(sheetId, cacheKey) {
         // The visualization endpoint filters hidden rows and may infer extra header rows.
         return "https://docs.google.com/spreadsheets/d/" + CONFIG.workbookId +
-            "/export?format=csv&gid=" + sheetId + "&range=A:F&_=" + cacheKey;
+            "/export?format=csv&gid=" + sheetId + "&range=A:H&_=" + cacheKey;
     }
 
     function periodText(month) {
@@ -570,29 +575,57 @@
         };
     }
 
-    function parseChannelCsv(csv, channel) {
+    function parseLedger(csv, sheet) {
         const parsed = Papa.parse(csv, {
             header: true, delimiter: ",", skipEmptyLines: "greedy",
             transformHeader: header => header.trim()
         });
         const fields = parsed.meta.fields || [];
-        const valid = [["Year"], ["Month"], ["SKU", "Specific SKU"], ["Total Quantity Sold", "Qty"], ["Total Sales", "Sales"]]
-            .every(options => options.some(field => fields.includes(field)));
-        if (!valid || parsed.errors.length) throw new Error(channel.label + " 销售表格式异常");
-        const records = parsed.data.map(normalizeRecord).filter(Boolean);
-        if (!records.some(record => record.year === 2026)) throw new Error(channel.label + " 缺少 2026 数据");
-        return records;
+        const valid = ["Channel", "Year", "Month", sheet.quantity, sheet.amount].every(field => fields.includes(field))
+            && (fields.includes("SKU") || fields.includes("Specific SKU"));
+        if (!valid || parsed.errors.length) throw new Error(sheet.label + "表格式异常");
+        const groups = Object.create(null);
+        for (const row of parsed.data) {
+            const record = normalizeRecord(row, sheet);
+            if (!record) continue;
+            const key = String(row.Channel || "").trim().toLowerCase();
+            if (!CONFIG.channels.some(channel => channel.key === key)) {
+                throw new Error(sheet.label + "表有未识别的渠道");
+            }
+            (groups[key] ||= []).push(record);
+        }
+        return groups;
     }
 
-    async function fetchRecords(channel, cacheKey) {
-        const response = await fetch(csvUrlForSheet(channel.gid, cacheKey), {
+    async function fetchLedger(sheet, cacheKey) {
+        const response = await fetch(csvUrlForSheet(sheet.gid, cacheKey), {
             cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(30000)
         });
-        if (!response.ok) throw new Error(channel.label + " HTTP " + response.status);
-        return parseChannelCsv(await response.text(), channel);
+        if (!response.ok) throw new Error(sheet.label + " HTTP " + response.status);
+        return parseLedger(await response.text(), sheet);
     }
 
-    function buildPeriodDashboards(sources, cutoff, productsOnly = false) {
+    function returnSummary(records, dashboard, productsOnly) {
+        const months = new Set();
+        let quantity = 0;
+        for (const row of records || []) {
+            if (row.year !== 2026 || row.monthKey > dashboard.latestMonthKey || !row.hasQty) continue;
+            if (productsOnly && !isBaseProductSku(row.sku)) continue;
+            months.add(row.monthKey);
+            quantity += row.qty;
+        }
+        // A missing month is not a reported zero. Match sales to the exact channel-months reported.
+        const keys = [...months].sort();
+        const salesQty = sumMetrics(dashboard.monthlyTotals, keys).qty;
+        return {
+            months: keys.map(key => Number(key.slice(-2))),
+            quantity: Math.abs(quantity), salesQty,
+            rate: salesQty > 0 ? Math.abs(quantity) / salesQty : null,
+            missingSales: keys.filter(key => !dashboard.reported.has(key)).map(key => Number(key.slice(-2)))
+        };
+    }
+
+    function buildPeriodDashboards(sources, cutoff, productsOnly = false, returns = {}) {
         const dashboards = {};
         const allRecords = [];
         for (const channel of CONFIG.channels) {
@@ -600,10 +633,18 @@
             const records = sources[channel.key].filter(record =>
                 record.monthKey <= cutoff && (!productsOnly || isBaseProductSku(record.sku)));
             dashboards[channel.key] = buildDashboard(records, channel, cutoff);
+            dashboards[channel.key].returns = returnSummary(returns[channel.key], dashboards[channel.key], productsOnly);
             allRecords.push(...records);
         }
         if (Object.keys(dashboards).length === CONFIG.channels.length) {
             dashboards.all = buildDashboard(allRecords, totalChannel, cutoff);
+            const covered = CONFIG.channels.filter(c => dashboards[c.key].returns.months.length);
+            const quantity = covered.reduce((sum, c) => sum + dashboards[c.key].returns.quantity, 0);
+            const salesQty = covered.reduce((sum, c) => sum + dashboards[c.key].returns.salesQty, 0);
+            dashboards.all.returns = {
+                covered: covered.map(c => c.label), quantity, salesQty,
+                rate: salesQty > 0 ? quantity / salesQty : null
+            };
         }
         return dashboards;
     }
@@ -611,11 +652,11 @@
     function applyCutoff() {
         const latest = Object.values(state.latest).sort().at(-1);
         const cutoff = state.cutoff || latest;
-        state.dashboards = cutoff ? buildPeriodDashboards(state.sources, cutoff, state.productsOnly) : {};
+        state.dashboards = cutoff ? buildPeriodDashboards(state.sources, cutoff, state.productsOnly, state.returns) : {};
         const months = latest ? Number(latest.slice(-2)) : 0;
         byId("cutoff").innerHTML = '<option value="">最新 · ' + (latest || "暂无数据") + '</option>' +
             Array.from({ length: months }, (_, index) => {
-                const key = toMonthKey(2026, months - index);
+                const key = toMonthKey(2026, index + 1);
                 return '<option value="' + key + '">' + key + '</option>';
             }).join("");
         byId("cutoff").value = state.cutoff;
@@ -626,6 +667,7 @@
             notes.push(state.failed.join("、") + " 同步失败。" + (state.retained
                 ? "继续显示上次成功读取的数据。" : "可选择已同步渠道查看，四渠道合计暂缺。"));
         }
+        if (state.returnsFailed) notes.push("退货表读取失败，退货率暂不可用。");
         if (lagging.length) notes.push("已录入至 " + lagging.map(c => c.label + " " + state.latest[c.key]).join("、") + "，累计含已录入记录。");
         if (cutoff && cutoff >= "2026-08" && latest === "2026-08") notes.push("8 月数据可能未录全，可将累计截止月切换至 7 月。");
         const notice = byId("dataNotice");
@@ -662,21 +704,24 @@
         renderPage();
         try {
             const cacheKey = Date.now();
-            const results = await Promise.allSettled(CONFIG.channels.map(channel => fetchRecords(channel, cacheKey)));
+            const [sales, returns] = await Promise.allSettled([
+                fetchLedger(CONFIG.sheets.sales, cacheKey), fetchLedger(CONFIG.sheets.returns, cacheKey)
+            ]);
             const sources = {};
             state.failed = [];
-            results.forEach((result, index) => {
-                const channel = CONFIG.channels[index];
-                if (result.status === "fulfilled") sources[channel.key] = result.value;
-                else {
-                    state.failed.push(channel.label);
-                    console.warn(channel.label, result.reason);
-                }
-            });
+            if (sales.status === "rejected") console.warn(sales.reason);
+            if (returns.status === "rejected") console.warn(returns.reason);
+            for (const { key, label } of CONFIG.channels) {
+                const rows = sales.value?.[key];
+                if (rows?.some(row => row.year === 2026)) sources[key] = rows;
+                else state.failed.push(label);
+            }
             // A failed refresh must not mix data from two different snapshots.
             state.retained = state.failed.length > 0 && Boolean(state.dashboards.all);
             if (!state.retained) {
                 state.sources = sources;
+                state.returns = returns.value || {};
+                state.returnsFailed = returns.status === "rejected";
                 state.latest = {};
                 for (const [key, records] of Object.entries(sources)) {
                     state.latest[key] = records.reduce((last, row) => row.monthKey > last ? row.monthKey : last, "");
@@ -685,7 +730,8 @@
                 els.lastUpdated.textContent = Object.keys(sources).length
                     ? "销售数据读取于 " + new Date().toLocaleString("zh-CN") + " · USD" : "销售数据暂缺";
             }
-            setStatus(state.failed.length ? "同步异常" : "已同步", state.failed.length ? "error" : "success");
+            const failed = state.failed.length || state.returnsFailed;
+            setStatus(failed ? "同步异常" : "已同步", failed ? "error" : "success");
         } finally {
             state.loading = false;
             els.refreshBtn.disabled = false;
@@ -1266,7 +1312,7 @@
         };
     }
 
-    function normalizeRecord(row) {
+    function normalizeRecord(row, sheet) {
         const year = Number.parseInt(String(row.Year || "").trim(), 10);
         const month = Number.parseInt(String(row.Month || "").trim(), 10);
         if (!CONFIG.focusYears.includes(year) || !Number.isInteger(month) || month < 1 || month > 12) {
@@ -1275,11 +1321,12 @@
 
         const rawSku = String(row.SKU || "").trim();
         const specificSku = String(row["Specific SKU"] || "").trim();
-        const qty = parseNumberFromFields(row, ["Total Quantity Sold", "Qty"]);
-        const sales = parseNumberFromFields(row, ["Total Sales", "Sales"]);
-        if (!qty && !sales && !["Total Quantity Sold", "Qty", "Total Sales", "Sales"].some(field => /\d/.test(row[field] ?? ""))) {
-            return null;
-        }
+        const qtyFields = sheet ? [sheet.quantity] : ["Total Quantity Sold", "Qty"];
+        const salesFields = sheet ? [sheet.amount] : ["Total Sales", "Sales"];
+        const hasQty = qtyFields.some(field => /\d/.test(row[field] ?? ""));
+        if (!hasQty && !salesFields.some(field => /\d/.test(row[field] ?? ""))) return null;
+        const qty = parseNumberFromFields(row, qtyFields);
+        const sales = parseNumberFromFields(row, salesFields);
 
         const primarySku = rawSku || specificSku;
 
@@ -1290,6 +1337,7 @@
             rawSku: primarySku,
             sku: baseSku(primarySku),
             specificSku: specificSku || primarySku,
+            hasQty,
             qty: qty,
             sales: sales
         };
@@ -3484,9 +3532,17 @@
                 '<div>目标 ' + metricValue(metric, target[metric]) + '<small>' + (gap < 0 ? "超出 " : "还差 ") +
                 metricValue(metric, Math.abs(gap)) + '</small></div></div>';
         });
-        const pendingTiles = ["利润", "退货率"].map(name =>
-            '<div class="stat pending"><span>' + name + '</span><strong>—</strong><div>数据待补充</div></div>');
-        els.kpiGrid.innerHTML = actualTiles.concat(goals, pendingTiles).join("");
+        const profit = '<div class="stat pending"><span>利润</span><strong>—</strong><div>数据待补充</div></div>';
+        const info = dashboard.returns;
+        const coverage = info.covered ? info.covered.length + " / " + CONFIG.channels.length + " 渠道"
+            : info.months.length + " / " + dashboard.latestMonthNumber + " 个月";
+        const hasData = (info.covered || info.months).length > 0;
+        const hint = state.returnsFailed ? "读取失败" : !hasData ? "未录入" : coverage;
+        const returns = '<div class="stat' + (info.rate == null ? ' pending' : '') +
+            '"><span>退货率 · 按件数</span><strong>' + percentage(info.rate) +
+            '</strong><div><button class="return-details" data-return-details aria-label="查看退货明细">' +
+            hint + ' · 明细 ↘</button></div></div>';
+        els.kpiGrid.innerHTML = actualTiles.concat(goals, profit, returns).join("");
     }
 
     function renderLeaders(dashboard, metric) {
@@ -3554,7 +3610,10 @@
         const metricName = metric === "qty" ? "销量" : "销售额";
         const isYear = state.summaryMode === "year";
         const isStore = state.summaryMode === "store";
-        const headings = isYear
+        const isReturns = state.summaryMode === "returns";
+        const headings = isReturns
+            ? ["渠道", "退货录入月份", "退货件数", "同期销量", "退货率", "数据覆盖"]
+            : isYear
             ? ["渠道", "2024 全年", "2025 全年", "2025 同比", "2026 目标", "目标同比", "2025 同期", "2026 累计", "累计同比"]
             : isStore
                 ? ["渠道", "在售门店", "累计销量", "单店单月销量", "累计销售额", "单店单月销售额", "动销 SKU"]
@@ -3566,6 +3625,17 @@
             const label = '<button data-choose="' + key + '" aria-pressed="' + (key === state.activeChannelKey) + '"><i></i>' + channel.label + '</button>';
             const start = '<tr style="' + channelStyle(channel) + '" class="' + (key === state.activeChannelKey ? "selected" : "") + '"><td>' + label + '</td>';
             if (!dashboard) return start + '<td colspan="' + (headings.length - 1) + '">读取失败</td></tr>';
+            if (isReturns) {
+                const info = dashboard.returns;
+                if (!info.months.length) {
+                    return start + '<td colspan="5">' + (state.returnsFailed ? "退货表读取失败" : "所选期间未录入退货件数") + '</td></tr>';
+                }
+                const coverage = info.months.length + " / " + dashboard.latestMonthNumber + " 个月";
+                const missing = info.missingSales.length ? " · " + info.missingSales.join("、") + " 月无销售记录" : "";
+                return start + "<td>" + info.months.join("、") + " 月</td><td>" + formatNumber(info.quantity) +
+                    "</td><td>" + formatNumber(info.salesQty) + "</td><td><b>" + percentage(info.rate) +
+                    "</b></td><td>" + coverage + missing + "</td></tr>";
+            }
             const prior = dashboard.samePeriodByYear[2025][metric];
             const [old, previous, current] = CONFIG.focusYears.map(year => dashboard.yearlyTotals[year][metric]);
             const actual = dashboard.yearlyTotals[2026];
@@ -3586,8 +3656,17 @@
             return start + cells.map(value => "<td>" + value + "</td>").join("") + "</tr>";
         });
         byId("channelSummaryTable").innerHTML = tableMarkup(headings, rows);
+        byId("summaryMetricToggle").hidden = isStore || isReturns;
+        if (isReturns) {
+            const active = getActiveDashboard();
+            const info = active.returns;
+            byId("summaryTitle").textContent = "退货明细 · " + periodText(active.latestMonthNumber);
+            const summary = info.rate == null ? "" : active.channel.label + "：" + formatNumber(info.quantity) +
+                " 件 ÷ " + formatNumber(info.salesQty) + " 件 = " + percentage(info.rate) + "。";
+            byId("summaryNote").textContent = summary + "仅统计已录入退货件数的渠道和月份。无销售记录时保留退货件数，分母为零时不计算退货率。";
+            return;
+        }
         byId("summaryTitle").textContent = isStore ? "单店效率" : (isYear ? "渠道年度对比" : "渠道达成进度");
-        byId("summaryMetricToggle").hidden = isStore;
         byId("summaryNote").textContent = isStore
             ? "按所选期间累计值 ÷ 在售门店数 ÷ 累计自然月数计算。NFM 按 3 家在售门店计算。"
             : isYear ? "目标同比以 2025 全年为基数，累计同比以 2025 同期为基数。"
@@ -3713,7 +3792,7 @@
             ]
         }, true);
 
-        els.monthlySummaryBody.innerHTML = dashboard.monthlyRows.filter(row => row.monthKey.startsWith(year)).reverse().map(row => {
+        els.monthlySummaryBody.innerHTML = dashboard.monthlyRows.filter(row => row.monthKey.startsWith(year)).map(row => {
             if (!dashboard.reported.has(row.monthKey)) {
                 return '<tr><td>' + row.monthKey + '</td><td colspan="7">无进货记录</td></tr>';
             }
@@ -3975,8 +4054,8 @@
             ? "点击型号多选，悬停查看台数与占比。"
             : "点击型号多选，拖动底部滑条调整月份。";
         els.skuMultiTrendNote.textContent = showShare
-            ? (state.productsOnly ? "按当月商品净销量计算。" : "按当月全部净销量计算，含退货及调整。") + "净量为零或负数时省略占比。"
-            : "显示原始月度净销量，退货保留负数；切换“显示占比”可查看同月各 SKU 的销量贡献。可拖动底部滑条调整月份范围。";
+            ? (state.productsOnly ? "按当月商品销量计算。" : "按当月销售表销量计算，含调整。") + "销量为零或负数时省略占比。"
+            : "显示销售表月度销量，保留负数调整；切换“显示占比”可查看同月各 SKU 的销量贡献。可拖动底部滑条调整月份范围。";
         els.skuMultiTrendPanel.querySelectorAll("[data-sku-trend-view]").forEach(button => {
             const active = button.dataset.skuTrendView === state.skuTrendView;
             button.classList.toggle("active", active);
@@ -4209,7 +4288,7 @@
             return;
         }
 
-        els.skuDetailBody.innerHTML = dashboard.monthKeys.slice().reverse().map(monthKey => {
+        els.skuDetailBody.innerHTML = dashboard.monthKeys.map(monthKey => {
             if (!dashboard.reported.has(monthKey)) {
                 return '<tr><td>' + monthKey + '</td><td colspan="6">无进货记录</td></tr>';
             }
@@ -4387,7 +4466,9 @@
     }
 
     function initNavigation() {
-        byId("sheetLink").href = CONFIG.workbookUrl;
+        for (const [id, sheet] of [["sheetLink", CONFIG.sheets.sales], ["returnsLink", CONFIG.sheets.returns]]) {
+            byId(id).href = "https://docs.google.com/spreadsheets/d/" + CONFIG.workbookId + "/edit#gid=" + sheet.gid;
+        }
         byId("refreshCalendar").addEventListener("click", loadCalendar);
         byId("calendarYear").addEventListener("change", event => {
             calendar.year = event.target.value;
@@ -4426,10 +4507,15 @@
             const channel = event.target.closest("[data-choose]");
             if (channel) setActiveChannel(channel.dataset.choose);
             const summary = event.target.closest("[data-mode]");
-            if (summary && byId("summaryMode").contains(summary)) {
-                state.summaryMode = summary.dataset.mode;
+            const details = event.target.closest("[data-return-details]");
+            if (details || (summary && byId("summaryMode").contains(summary))) {
+                state.summaryMode = details ? "returns" : summary.dataset.mode;
                 selectMetric("summaryMode", state.summaryMode);
                 renderChannelComparison();
+                if (details) {
+                    byId("summaryMode").querySelector('[data-mode="returns"]').focus({ preventScroll: true });
+                    byId("summarySection").scrollIntoView({ block: "center" });
+                }
             }
             const preview = event.target.closest("[data-preview]");
             if (preview) openActionEditor(ACTION_TODO_MODULE_ID, preview.dataset.preview);

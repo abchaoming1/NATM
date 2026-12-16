@@ -146,6 +146,9 @@ select, input[type="search"], #refreshBtn {
 .stat small { margin-left: auto; font-size: inherit; }
 .stat.goal { gap: 5px; }
 .stat.pending > strong { color: #93a4ac; }
+.return-details { color: var(--teal); text-align: left; font-weight: 500; }
+.return-details:hover { text-decoration: underline; }
+#summaryMode { flex-wrap: wrap; }
 .delta { font-size: 12px; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
 .delta.neutral { color: var(--muted); background: #f1f4f4; }
 .track { display: block; height: 6px; border-radius: 6px; background: #eaf0f1; overflow: hidden; }
@@ -342,6 +345,7 @@ footer { display: flex; justify-content: space-between; align-items: start; colo
     .subnav { gap: 20px; }
     .section-head { gap: 9px; }
     .metric-btn { padding: 5px 10px; }
+    #summaryMode .metric-btn { padding-inline: 6px; font-size: 12px; }
     .sku-multi-trend-chart { height: 325px; }
     .chart.medium { height: 325px; }
     .chart.large { height: 374px; }

@@ -8,11 +8,11 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link href="components.css?v=20261215" rel="stylesheet">
-        <link href="dashboard.css?v=20261216-1" rel="stylesheet">
+        <link href="dashboard.css?v=20261216-2" rel="stylesheet">
         <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
         <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
         <script defer src="pricing-data.js?v=20261215"></script>
-        <script defer src="app.js?v=20261216-1"></script>
+        <script defer src="app.js?v=20261216-2"></script>
     </head>
     <body>
         <aside class="rail">
@@ -81,6 +81,7 @@
                                     <button class="metric-btn active" data-mode="target">目标进度</button>
                                     <button class="metric-btn" data-mode="year">年度对比</button>
                                     <button class="metric-btn" data-mode="store">单店效率</button>
+                                    <button class="metric-btn" data-mode="returns">退货明细</button>
                                 </div>
                             </div>
                         </div>
@@ -95,7 +96,7 @@
                 <section class="view" id="monthlySection" data-sales hidden>
                     <article class="panel">
                         <div class="section-head"><h2>月度销量与销售额</h2>
-                            <select id="monthYear" aria-label="月度数据年份"><option value="2026">2026 年</option><option>2025</option><option>2024</option><option value="">全部年份</option></select>
+                            <select id="monthYear" aria-label="月度数据年份"><option>2024</option><option>2025</option><option value="2026" selected>2026 年</option><option value="">全部年份</option></select>
                         </div>
                         <div id="monthlyOverviewChart" class="chart large" role="img" aria-label="月度销售额与销量，详细数据见下表"></div>
                         <div class="table-wrap">
@@ -189,7 +190,7 @@
                         </div>
                         <div class="table-wrap"><table id="skuSummaryTable"></table></div>
                         <div class="section-head matrix-heading"><h2>SKU 月度矩阵</h2>
-                            <select id="matrixYear" aria-label="矩阵年份"><option value="2026">2026 年</option><option>2025</option><option>2024</option><option value="">全部年份</option></select>
+                            <select id="matrixYear" aria-label="矩阵年份"><option>2024</option><option>2025</option><option value="2026" selected>2026 年</option><option value="">全部年份</option></select>
                         </div>
                         <div class="table-wrap matrix-wrap">
                             <table id="skuMatrixTable"></table>
@@ -300,7 +301,8 @@
                     <details id="coverage">
                         <summary>数据范围与计算口径</summary>
                         <div id="sourceStatus"></div>
-                        <p>Sell-in 取各渠道销售表的净进货量与美元销售额，含退货和未归属调整，不代表终端售出。空白 SKU 计入源表总额。「仅商品」只统计基础型号为一个字母加三位数字的记录，排除 POP、其他编码及未归属调整，全年目标不变。整月无记录显示「—」，单店月均仍按自然月计算。同比对比去年相同月份，基期为零时显示「—」。</p>
+                        <p>Sell-in 取 Sales Data 的进货量与美元销售额，不代表终端售出，不另扣退货。空白 SKU 计入源表总额。「仅商品」只统计基础型号为一个字母加三位数字的记录，排除 POP、其他编码及未归属调整，全年目标不变。整月无记录显示「—」，单店月均仍按自然月计算。同比对比去年相同月份，基期为零时显示「—」。</p>
+                        <p>退货率 = <a id="returnsLink" target="_blank" rel="noreferrer">Return Data 退货表</a>已录入的退货件数（各渠道合计取绝对值）÷ 对应渠道同月销量。空白不视为零退货，明确填写 0 的月份纳入分母。汇总按件数计算，不平均渠道百分比。</p>
                         <p>数据截止于各表已录入的月份，最新月可能仍在补录。待办、POP 和样机编辑保存在当前浏览器。</p>
                     </details>
                 </footer>
