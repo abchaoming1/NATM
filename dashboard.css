@@ -137,14 +137,15 @@ select, input[type="search"], #refreshBtn {
 }
 .section-head { margin-bottom: 15px; justify-content: space-between; }
 .section-head a { font-size: 13px; font-weight: 600; }
-#kpiGrid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); padding: 20px 0; }
-.stat { display: grid; align-content: center; padding: 0 clamp(15px,1.65vw,32px); gap: 7px; }
+#kpiGrid { display: grid; grid-template-columns: 1.15fr 1fr 1.15fr 1fr .85fr .85fr; padding: 20px 0; }
+.stat { display: grid; align-content: start; padding: 0 clamp(12px,1.2vw,22px); gap: 7px; }
 .stat + .stat { border-left: 1px solid var(--line); }
 .stat > span:first-child { font-size: 13px; color: #516570; font-weight: 500; }
 .stat > strong { font-size: clamp(25px,2.38vw,38px); letter-spacing: -.04em; line-height: 1.15; }
 .stat > div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 12px; color: var(--muted); }
 .stat small { margin-left: auto; font-size: inherit; }
 .stat.goal { gap: 5px; }
+.stat.pending > strong { color: #93a4ac; }
 .delta { font-size: 12px; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
 .delta.neutral { color: var(--muted); background: #f1f4f4; }
 .track { display: block; height: 6px; border-radius: 6px; background: #eaf0f1; overflow: hidden; }
@@ -279,9 +280,17 @@ footer { display: flex; justify-content: space-between; align-items: start; colo
 #coverage p, #sourceStatus { margin-top: 8px; }
 .promo-calendar-table { min-width: 100%; }
 .promo-model-cell { min-width: 190px; }
-@media (max-width: 1310px) {
+@media (max-width: 1690px) {
     .stat small { display: block; margin-left: 0; width: 100%; }
+}
+@media (max-width: 1310px) {
     .progress .track { display: none; }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+    #kpiGrid { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0; }
+    .stat { padding: 16px; }
+    .stat:nth-child(4) { border-left: 0; }
+    .stat:nth-child(n+4) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 1130px) {
     :root { --rail: 175px; --edge: 17px; --gap: 14px; }
@@ -319,7 +328,7 @@ footer { display: flex; justify-content: space-between; align-items: start; colo
     .stat { padding: 14px; gap: 5px; }
     .stat > strong { font-size: clamp(22px,5.8vw,28px); }
     .stat:nth-child(odd) { border-left: 0; }
-    .stat.goal { border-top: 1px solid var(--line); }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
     .overview-grid { grid-template-columns: minmax(0,1fr); }
     #leaders { min-height: 190px; }
     #homeTrend { height: 196px; }

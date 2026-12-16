@@ -3484,7 +3484,9 @@
                 '<div>目标 ' + metricValue(metric, target[metric]) + '<small>' + (gap < 0 ? "超出 " : "还差 ") +
                 metricValue(metric, Math.abs(gap)) + '</small></div></div>';
         });
-        els.kpiGrid.innerHTML = actualTiles.concat(goals).join("");
+        const pendingTiles = ["利润", "退货率"].map(name =>
+            '<div class="stat pending"><span>' + name + '</span><strong>—</strong><div>数据待补充</div></div>');
+        els.kpiGrid.innerHTML = actualTiles.concat(goals, pendingTiles).join("");
     }
 
     function renderLeaders(dashboard, metric) {
