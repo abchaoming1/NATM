@@ -8,11 +8,11 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link href="components.css?v=20261215" rel="stylesheet">
-        <link href="dashboard.css?v=20261216-4" rel="stylesheet">
+        <link href="dashboard.css?v=20261216-5" rel="stylesheet">
         <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
         <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
         <script defer src="pricing-data.js?v=20261215"></script>
-        <script defer src="app.js?v=20261216-4"></script>
+        <script defer src="app.js?v=20261216-5"></script>
     </head>
     <body>
         <aside class="rail">
@@ -126,7 +126,16 @@
                     </article>
                 </section>
                 <section class="view" id="returnsSection" data-sales hidden>
+                    <div class="toolbar">
+                        <div class="metric-toggle" id="returnYear" role="group" aria-label="退货年份">
+                            <button class="metric-btn" data-mode="2024">2024</button>
+                            <button class="metric-btn" data-mode="2025">2025</button>
+                            <button class="metric-btn" data-mode="2026">2026</button>
+                        </div>
+                        <span class="table-note">申请件数按客户申请量统计，不等于仓库实收量。缺价只计件数。</span>
+                    </div>
                     <div id="returnStats" class="panel" aria-live="polite"></div>
+                    <div id="returnReview" role="status" hidden></div>
                     <div class="overview-grid">
                         <article class="panel">
                             <div class="section-head">

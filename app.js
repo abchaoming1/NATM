@@ -396,6 +396,7 @@
         sources: {},
         returns: {},
         returnsFailed: false,
+        returnYear: "2026",
         returnMetric: "qty",
         returnLevel: "sku",
         latest: {},
@@ -532,8 +533,9 @@
 
     function csvUrlForSheet(sheetId, cacheKey) {
         // The visualization endpoint filters hidden rows and may infer extra header rows.
+        const range = sheetId === CONFIG.sheets.returns.gid ? "A:J" : "A:H";
         return "https://docs.google.com/spreadsheets/d/" + CONFIG.workbookId +
-            "/export?format=csv&gid=" + sheetId + "&range=A:H&_=" + cacheKey;
+            "/export?format=csv&gid=" + sheetId + "&range=" + range + "&_=" + cacheKey;
     }
 
     function periodText(month) {
@@ -607,29 +609,47 @@
         return parseLedger(await response.text(), sheet);
     }
 
-    function returnSummary(records, dashboard, productsOnly) {
+    function returnSummary(records, dashboard, productsOnly, year = 2026) {
         const months = new Set();
         const rows = [];
         let quantity = 0;
         let amount = null;
+        let requested = 0;
+        let unpriced = 0;
         for (const row of records || []) {
-            if (row.year !== 2026 || row.monthKey > dashboard.latestMonthKey) continue;
+            if (row.year !== year || row.monthKey > dashboard.latestMonthKey) continue;
             if (productsOnly && !isBaseProductSku(row.sku)) continue;
             rows.push(row);
             if (row.hasAmount) amount = (amount ?? 0) + row.sales;
             if (!row.hasQty) continue;
             months.add(row.monthKey);
             quantity += row.qty;
+            if (row.requested) requested += Math.abs(row.qty);
+            if (!row.hasAmount) unpriced += Math.abs(row.qty);
         }
         // A missing month is not a reported zero. Match sales to the exact channel-months reported.
         const keys = [...months].sort();
         const salesQty = sumMetrics(dashboard.monthlyTotals, keys).qty;
         return {
-            rows, amount: amount == null ? null : Math.abs(amount),
+            rows, requested, unpriced, amount: amount == null ? null : Math.abs(amount),
             months: keys.map(key => Number(key.slice(-2))),
             quantity: Math.abs(quantity), salesQty,
             rate: salesQty > 0 ? Math.abs(quantity) / salesQty : null,
             missingSales: keys.filter(key => !dashboard.reported.has(key)).map(key => Number(key.slice(-2)))
+        };
+    }
+
+    function combinedReturns(channels) {
+        const covered = channels.filter(c => c.returns.months.length);
+        const sum = field => covered.reduce((n, c) => n + c.returns[field], 0);
+        const quantity = sum("quantity");
+        const salesQty = sum("salesQty");
+        const amounts = channels.map(c => c.returns.amount).filter(Number.isFinite);
+        return {
+            amount: amounts.length ? amounts.reduce((a, b) => a + b, 0) : null,
+            covered: covered.map(c => c.channel.label), quantity, salesQty,
+            requested: sum("requested"), unpriced: sum("unpriced"),
+            rate: salesQty > 0 ? quantity / salesQty : null
         };
     }
 
@@ -646,15 +666,7 @@
         }
         if (Object.keys(dashboards).length === CONFIG.channels.length) {
             dashboards.all = buildDashboard(allRecords, totalChannel, cutoff);
-            const covered = CONFIG.channels.filter(c => dashboards[c.key].returns.months.length);
-            const quantity = covered.reduce((sum, c) => sum + dashboards[c.key].returns.quantity, 0);
-            const salesQty = covered.reduce((sum, c) => sum + dashboards[c.key].returns.salesQty, 0);
-            const amounts = CONFIG.channels.map(c => dashboards[c.key].returns.amount).filter(Number.isFinite);
-            dashboards.all.returns = {
-                amount: amounts.length ? amounts.reduce((sum, value) => sum + value, 0) : null,
-                covered: covered.map(c => c.label), quantity, salesQty,
-                rate: salesQty > 0 ? quantity / salesQty : null
-            };
+            dashboards.all.returns = combinedReturns(CONFIG.channels.map(c => dashboards[c.key]));
         }
         return dashboards;
     }
@@ -1348,6 +1360,10 @@
             rawSku: primarySku,
             sku: baseSku(primarySku),
             specificSku: specificSku || primarySku,
+            ...(sheet === CONFIG.sheets.returns && {
+                requested: row["退货口径"] === "申请",
+                review: String(row["核对备注"] || "").trim()
+            }),
             hasQty, hasAmount,
             qty: qty,
             sales: sales
@@ -3784,18 +3800,46 @@
             : "可切换渠道或调整累计截止月。";
     }
 
+    function returnView(dashboards, records, year, productsOnly, key) {
+        const all = CONFIG.channels.flatMap(channel => {
+            const d = dashboards[channel.key];
+            if (!d) return [];
+            return [{ channel, returns: year === 2026 ? d.returns :
+                returnSummary(records[channel.key], d, productsOnly, year) }];
+        });
+        const channels = all.filter(c => key === "all" || c.channel.key === key);
+        const info = key === "all" ? combinedReturns(channels) : channels[0].returns;
+        const notes = new Set();
+        for (const { channel, returns: data } of channels) {
+            for (const row of data.rows) {
+                if (row.review && /待核实|整单|仅实收|按创建日期/.test(row.review)) {
+                    const message = row.review.split("；").filter(s => /待核实|整单|仅实收|按创建日期/.test(s)).join("；");
+                    notes.add(channel.label + " " + row.month + " 月：" + message.replace(/^\d+ 月待核实$/, "月份待核实"));
+                }
+            }
+            if (data.missingSales.length) {
+                notes.add(channel.label + " " + data.missingSales.join("、") + " 月有退货、无销售记录");
+            }
+        }
+        return { all, channels, info, notes: [...notes] };
+    }
+
     function renderReturnAnalysis(dashboard) {
-        const info = dashboard.returns;
+        const year = Number(state.returnYear);
+        const { all, channels, info, notes } = returnView(state.dashboards, state.returns, year,
+            state.productsOnly, dashboard.channel.key);
         const metric = state.returnMetric;
-        const months = dashboard.yearKeys[2026];
-        const channels = visibleChannels().map(c => state.dashboards[c.key]);
+        const months = dashboard.yearKeys[year];
+        const period = year === 2026 ? periodText(dashboard.latestMonthNumber) : year + " 年全年";
         const empty = state.returnsFailed ? "退货数据读取失败，请刷新" : "所选范围暂无退货记录";
         const { series, ranking } = buildReturnBreakdown(channels, months, state.returnLevel, metric);
         const covered = channels.filter(c => c.returns.months.length);
         const hasQty = covered.length > 0;
         const stats = [
-            ["退货件数", hasQty ? formatNumber(info.quantity) : "—", periodText(dashboard.latestMonthNumber)],
-            ["退货金额", metricValue("sales", info.amount), "美元 · 按已录入金额"],
+            ["退货件数", hasQty ? formatNumber(info.quantity) : "—", period +
+                (info.requested ? " · 含申请 " + formatNumber(info.requested) + " 件" : "")],
+            ["退货金额", metricValue("sales", info.amount), info.unpriced ?
+                "已知金额 · " + formatNumber(info.unpriced) + " 件待补价" : "美元 · 按已录入金额"],
             ["退货率", percentage(info.rate), !hasQty ? "按件数计算" : info.salesQty > 0 ?
                 formatNumber(info.quantity) + " 件 ÷ " + formatNumber(info.salesQty) + " 件" : "同期无有效销量"],
             ["数量覆盖", info.covered ? covered.length + " / " + channels.length + " 渠道" : info.months.length + " / " + months.length + " 个月",
@@ -3804,11 +3848,14 @@
         byId("returnStats").innerHTML = stats.map(([label, number, note]) =>
             '<div class="stat"><span>' + label + '</span><strong>' + (state.returnsFailed ? "—" : number) +
             '</strong><div>' + note + '</div></div>').join("");
+        byId("returnReview").hidden = !notes.length || state.returnsFailed;
+        byId("returnReview").textContent = notes.join("；");
+        selectMetric("returnYear", state.returnYear);
         selectMetric("returnMetric", metric);
         selectMetric("returnLevel", state.returnLevel);
         renderReturnTrend(months, series, metric, ranking.length ? "所选指标暂无数据" : empty);
         byId("returnChannels").innerHTML = CONFIG.channels.map(channel => {
-            const data = state.dashboards[channel.key]?.returns;
+            const data = all.find(c => c.channel.key === channel.key)?.returns;
             const active = channel.key === dashboard.channel.key;
             const details = data?.rows.length
                 ? '<span>' + (data.months.length ? formatNumber(data.quantity) + " 件" : "—") +
@@ -4511,6 +4558,10 @@
         byId("periodField").hidden = hideSales || ["actionSection", "planSection"].includes(page) || part === "channelStrategyGrid";
         byId("dataNotice").hidden = !byId("dataNotice").textContent || byId("periodField").hidden;
         byId("salesBasis").hidden = byId("periodField").hidden || ["fullProductMixPanel", "channelStrategyGrid"].includes(part);
+        if (page === "returnsSection" && state.returnYear !== "2026") {
+            byId("periodField").hidden = true;
+            byId("dataNotice").hidden = !state.returnsFailed && !state.failed.length;
+        }
         document.querySelector(".channel-picker").hidden = shared || page === "planSection";
         els.sidebarChannelSwitch.querySelectorAll("button").forEach(button => {
             button.setAttribute("aria-pressed", String(button.dataset.choose === active.key));
@@ -4616,12 +4667,13 @@
         for (const [id, sheet] of [["sheetLink", CONFIG.sheets.sales], ["returnsLink", CONFIG.sheets.returns], ["returnSource", CONFIG.sheets.returns]]) {
             byId(id).href = "https://docs.google.com/spreadsheets/d/" + CONFIG.workbookId + "/edit#gid=" + sheet.gid;
         }
-        for (const id of ["returnMetric", "returnLevel"]) {
+        for (const id of ["returnMetric", "returnLevel", "returnYear"]) {
             byId(id).addEventListener("click", event => {
                 const button = event.target.closest("[data-mode]");
                 if (!button) return;
                 state[id] = button.dataset.mode;
-                renderReturnAnalysis(getActiveDashboard());
+                if (id === "returnYear") renderPage();
+                else renderReturnAnalysis(getActiveDashboard());
             });
         }
         byId("refreshCalendar").addEventListener("click", loadCalendar);

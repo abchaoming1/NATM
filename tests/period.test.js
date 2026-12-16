@@ -7,7 +7,7 @@ const vm = require("node:vm");
 const code = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
 const api = vm.runInNewContext(code.split("    function initNavigation()")[0] + `
     return { CONFIG, state, buildPeriodDashboards, normalizeRecord, calculateGrowth, channelProgress,
-        csvUrlForSheet, parseLedger, buildReturnBreakdown, getTarget, storeMonthlyMetric, promoInMonth,
+        csvUrlForSheet, parseLedger, returnView, buildReturnBreakdown, getTarget, storeMonthlyMetric, promoInMonth,
         currentProfile, normalizeRequestPlan, formatProductPrice, parsePromoCsv, coversPeriod,
         normalizePopPlan, popMatchesChannel };
 })();`, {
@@ -33,6 +33,7 @@ test("consolidated ledgers map channels, preserve specific SKUs and order months
     assert.equal(url.searchParams.get("gid"), "1612202601");
     assert.equal(url.searchParams.get("range"), "A:H");
     assert.equal(sheets.returns.gid, 1612202602);
+    assert.equal(new URL(api.csvUrlForSheet(sheets.returns.gid, 1)).searchParams.get("range"), "A:J");
     const records = api.parseLedger([salesHeader, "NFM,2026,2,S820-BK,,8,125.5,",
         " AbT ,2026,1,S820-WT,S820,3,30,", "NFM,2024,12,S803-BK,S803,2,21,",
         "NFM,2025,1,,,,-5,", "NFM,2026,1,S820-WT,S820,-2,-30,"].join("\n"), sheets.sales);
@@ -76,6 +77,34 @@ test("return rate matches channel-months, distinguishes missing and zero, and ne
         { nfm: [row(2026, 1, "S820", 0, 0)], abt: returns.abt });
     assert.equal(zeros.nfm.returns.rate, 0);
     assert.equal(zeros.abt.returns.rate, null);
+});
+
+test("historical returns cover a full year without changing the current cutoff or double counting RMA notes", () => {
+    const sales = { abt: [row(2024, 9, "T921", 50, 100), row(2025, 12, "S820", 60, 300),
+        row(2026, 1, "S820", 100, 500)], rcw: [], nfm: [], bsm: [] };
+    const records = api.parseLedger([returnsHeader + ",退货口径,核对备注",
+        "Abt,2024,9,,T921,-1,-10,,申请,",
+        "Abt,2025,12,,S820,-3,,,申请,整单差异",
+        "Abt,2025,12,,S821,-1,-25,,申请,整单差异",
+        "BSM,2025,8,,POP,-1,0,,申请,8 月待核实",
+        "Abt,2026,1,,S820,-2,-50,,,",
+        "Abt,2026,9,,S820,-4,-75,,申请,"
+    ].join("\n"), sheets.returns);
+    const dashboards = api.buildPeriodDashboards(sales, "2026-01", false, records);
+    const view = (year, key) => api.returnView(dashboards, records, year, false, key);
+    assert.equal(view(2024, "all").info.rate, 1 / 50);
+    const past = view(2025, "all");
+    assert.equal(past.info.requested, 5);
+    assert.equal(past.info.unpriced, 3);
+    assert.equal(past.info.amount, 25);
+    assert.equal(past.info.rate, 5 / 60);
+    assert.equal(past.notes.filter(n => n.includes("整单")).length, 1);
+    assert.ok(past.notes.some(n => n.includes("月份待核实")));
+    assert.equal(view(2025, "abt").notes.length, 1);
+    assert.equal(view(2025, "rcw").info.rate, null);
+    assert.equal(api.returnView(dashboards, records, 2025, true, "all").info.quantity, 4);
+    assert.equal(view(2026, "all").info.quantity, 2);
+    assert.equal(dashboards.all.returns.rate, 2 / 100);
 });
 
 test("return trend and SKU breakdown reconcile across channels, adjustments, filters and missing values", () => {
