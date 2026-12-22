@@ -402,7 +402,6 @@
         latest: {},
         failed: [],
         cutoff: "",
-        productsOnly: false,
         activeChannelKey: "all",
         summaryMode: "target",
         selectedMetric: "qty",
@@ -609,7 +608,7 @@
         return parseLedger(await response.text(), sheet);
     }
 
-    function returnSummary(records, dashboard, productsOnly, year = 2026) {
+    function returnSummary(records, dashboard, year = 2026) {
         const months = new Set();
         const rows = [];
         let quantity = 0;
@@ -618,7 +617,7 @@
         let unpriced = 0;
         for (const row of records || []) {
             if (row.year !== year || row.monthKey > dashboard.latestMonthKey) continue;
-            if (productsOnly && !isBaseProductSku(row.sku)) continue;
+            if (!isBaseProductSku(row.sku)) continue;
             rows.push(row);
             if (row.hasAmount) amount = (amount ?? 0) + row.sales;
             if (!row.hasQty) continue;
@@ -653,15 +652,20 @@
         };
     }
 
-    function buildPeriodDashboards(sources, cutoff, productsOnly = false, returns = {}) {
+    // Count physical headphones regardless of price. Keep ledger revenue adjustments separate.
+    function isHeadphone(record) {
+        return /^[STEC]\d{3}$/i.test(record.sku) &&
+            !/(?:^|[-_\s])POP(?:KIT|GRA)?(?:[-_\s]|$)/i.test(record.specificSku);
+    }
+
+    function buildPeriodDashboards(sources, cutoff, returns = {}) {
         const dashboards = {};
         const allRecords = [];
         for (const channel of CONFIG.channels) {
             if (!sources[channel.key]) continue;
-            const records = sources[channel.key].filter(record =>
-                record.monthKey <= cutoff && (!productsOnly || isBaseProductSku(record.sku)));
+            const records = sources[channel.key].filter(record => record.monthKey <= cutoff);
             dashboards[channel.key] = buildDashboard(records, channel, cutoff);
-            dashboards[channel.key].returns = returnSummary(returns[channel.key], dashboards[channel.key], productsOnly);
+            dashboards[channel.key].returns = returnSummary(returns[channel.key], dashboards[channel.key]);
             allRecords.push(...records);
         }
         if (Object.keys(dashboards).length === CONFIG.channels.length) {
@@ -674,7 +678,7 @@
     function applyCutoff() {
         const latest = Object.values(state.latest).sort().at(-1);
         const cutoff = state.cutoff || latest;
-        state.dashboards = cutoff ? buildPeriodDashboards(state.sources, cutoff, state.productsOnly, state.returns) : {};
+        state.dashboards = cutoff ? buildPeriodDashboards(state.sources, cutoff, state.returns) : {};
         const months = latest ? Number(latest.slice(-2)) : 0;
         byId("cutoff").innerHTML = '<option value="">最新 · ' + (latest || "暂无数据") + '</option>' +
             Array.from({ length: months }, (_, index) => {
@@ -707,7 +711,7 @@
     function pendingApprovalNotes(month) {
         return visibleChannels().flatMap(({ key, label }) => {
             const rows = (state.sources[key] || []).filter(row => row.pendingApproval &&
-                row.year === 2026 && row.month <= month && (!state.productsOnly || isBaseProductSku(row.sku)));
+                row.year === 2026 && row.month <= month && isHeadphone(row));
             if (!rows.length) return [];
             const qty = rows.reduce((sum, row) => sum + row.qty, 0);
             const sales = rows.reduce((sum, row) => sum + row.sales, 0);
@@ -716,18 +720,10 @@
     }
 
     function renderScopeNote(dashboard) {
-        const excluded = visibleChannels().flatMap(channel => state.sources[channel.key] || [])
-            .filter(row => !isBaseProductSku(row.sku) && row.month <= dashboard.latestMonthNumber);
-        const delta = year => excluded.filter(row => row.year === year)
-            .reduce((sum, row) => ({ qty: sum.qty + row.qty, sales: sum.sales + row.sales }), { qty: 0, sales: 0 });
-        const diff = [2026, 2025].map(delta);
-        const hasDiff = diff.some(value => value.qty || Math.abs(value.sales) > 0.005);
         const note = byId("scopeNote");
         const messages = pendingApprovalNotes(dashboard.latestMonthNumber);
-        if (hasDiff) messages.push((state.productsOnly ? "已排除" : "已计入") + "物料及非标准编码记录，" +
-            diff.map((value, i) => (i ? "去年同期 " : "今年累计 ") + formatNumber(value.qty) + " 件 / " +
-                formatCurrency(value.sales)).join("，") + "。");
-        note.hidden = messages.length === 0;
+        messages.push("销量仅计耳机，含零价样机和待补价耳机，不含 POP、物料和非耳机调整。销售额保留账面调整。");
+        note.hidden = false;
         note.textContent = messages.join(" ");
     }
 
@@ -1278,7 +1274,7 @@
         const specificByBase = Object.create(null);
 
         (records || []).forEach(record => {
-            if (!relevantKeySet.has(record.monthKey) || !isBaseProductSku(record.sku)) {
+            if (!relevantKeySet.has(record.monthKey) || !isHeadphone(record)) {
                 return;
             }
             if (record.sku === CONFIG.adjustmentLabel || (record.qty === 0 && record.sales === 0)) {
@@ -1465,13 +1461,12 @@
         });
 
         records.forEach(record => {
-            if (!monthlyTotals[record.monthKey]) {
-                monthlyTotals[record.monthKey] = { qty: 0, sales: 0 };
-            }
-            monthlyTotals[record.monthKey].qty += record.qty;
-            monthlyTotals[record.monthKey].sales += record.sales;
-            yearlyTotals[record.year].qty += record.qty;
+            const month = monthlyTotals[record.monthKey];
+            month.sales += record.sales;
             yearlyTotals[record.year].sales += record.sales;
+            if (!isHeadphone(record)) return;
+            month.qty += record.qty;
+            yearlyTotals[record.year].qty += record.qty;
 
             if (!skuMonthly[record.sku]) {
                 skuMonthly[record.sku] = blankMetricMap(monthKeys);
@@ -3815,12 +3810,12 @@
             : "可切换渠道或调整累计截止月。";
     }
 
-    function returnView(dashboards, records, year, productsOnly, key) {
+    function returnView(dashboards, records, year, key) {
         const all = CONFIG.channels.flatMap(channel => {
             const d = dashboards[channel.key];
             if (!d) return [];
             return [{ channel, returns: year === 2026 ? d.returns :
-                returnSummary(records[channel.key], d, productsOnly, year) }];
+                returnSummary(records[channel.key], d, year) }];
         });
         const channels = all.filter(c => key === "all" || c.channel.key === key);
         const info = key === "all" ? combinedReturns(channels) : channels[0].returns;
@@ -3841,8 +3836,7 @@
 
     function renderReturnAnalysis(dashboard) {
         const year = Number(state.returnYear);
-        const { all, channels, info, notes } = returnView(state.dashboards, state.returns, year,
-            state.productsOnly, dashboard.channel.key);
+        const { all, channels, info, notes } = returnView(state.dashboards, state.returns, year, dashboard.channel.key);
         const metric = state.returnMetric;
         const months = dashboard.yearKeys[year];
         const period = year === 2026 ? periodText(dashboard.latestMonthNumber) : year + " 年全年";
@@ -4068,15 +4062,14 @@
             const dashboard = dashboards[channelKey];
             const quantities = {};
             Object.keys(dashboard.skuMonthly).forEach(sku => {
-                const displaySku = isBaseProductSku(sku) ? sku : "Other";
-                quantities[displaySku] = (quantities[displaySku] || 0) +
-                    sumMetrics(dashboard.skuMonthly[sku], dashboard.yearKeys[2026]).qty;
+                if (!isBaseProductSku(sku)) return;
+                quantities[sku] = sumMetrics(dashboard.skuMonthly[sku], dashboard.yearKeys[2026]).qty;
             });
             return {
                 key: channelKey,
                 label: dashboard.channel.label,
                 latestMonthKey: dashboard.latestMonthKey,
-                total: dashboard.yearlyTotals[2026].qty,
+                total: Object.values(quantities).reduce((sum, qty) => sum + qty, 0),
                 quantities: quantities,
                 isTotal: false
             };
@@ -4133,8 +4126,7 @@
 
         els.skuAnnualShareDescription.textContent = cutoffCopy + " · 四渠道与 NATM 合计";
         els.skuAnnualTotalBadge.textContent = "NATM 总量 " + formatNumber(totalRow.total) + " 台";
-        els.skuAnnualShareNote.textContent = (state.productsOnly ? "按商品净销量计算。" : "按累计净销量计算，其他项目归为 Other。") +
-            "点击图例可隐藏型号，占比分母固定。";
+        els.skuAnnualShareNote.textContent = "按各渠道耳机净销量计算。点击图例可隐藏型号，占比分母固定。";
 
         els.skuAnnualShareBody.innerHTML = skus.map(sku => {
             const cells = rows.map(row => {
@@ -4262,8 +4254,8 @@
             ? "点击型号多选，悬停查看台数与占比。"
             : "点击型号多选，拖动底部滑条调整月份。";
         els.skuMultiTrendNote.textContent = showShare
-            ? (state.productsOnly ? "按当月商品销量计算。" : "按当月销售表销量计算，含调整。") + "销量为零或负数时省略占比。"
-            : "显示销售表月度销量，保留负数调整；切换“显示占比”可查看同月各 SKU 的销量贡献。可拖动底部滑条调整月份范围。";
+            ? "按当月耳机净销量计算。销量为零或负数时省略占比。"
+            : "仅显示耳机型号，保留型号内的负数调整。切换“显示占比”可查看同月各 SKU 的销量贡献。";
         els.skuMultiTrendPanel.querySelectorAll("[data-sku-trend-view]").forEach(button => {
             const active = button.dataset.skuTrendView === state.skuTrendView;
             button.classList.toggle("active", active);
@@ -4572,7 +4564,7 @@
         });
         byId("periodField").hidden = hideSales || ["actionSection", "planSection"].includes(page) || part === "channelStrategyGrid";
         byId("dataNotice").hidden = !byId("dataNotice").textContent || byId("periodField").hidden;
-        byId("salesBasis").hidden = byId("periodField").hidden || ["fullProductMixPanel", "channelStrategyGrid"].includes(part);
+        byId("salesBasis").hidden = byId("periodField").hidden;
         if (page === "returnsSection" && state.returnYear !== "2026") {
             byId("periodField").hidden = true;
             byId("dataNotice").hidden = !state.returnsFailed && !state.failed.length;
@@ -4712,10 +4704,6 @@
         window.addEventListener("resize", resizeCharts);
         byId("cutoff").addEventListener("change", event => {
             state.cutoff = event.target.value;
-            applyCutoff();
-        });
-        byId("salesBasis").addEventListener("change", event => {
-            state.productsOnly = event.target.value === "products";
             applyCutoff();
         });
         byId("monthYear").addEventListener("change", () => renderMonthlyOverview(getActiveDashboard()));

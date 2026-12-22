@@ -29,18 +29,15 @@ const returnsHeader = "Channel,Year,Month,Specific SKU,SKU,Return Quantity,Retur
 
 test("separate pending and billed orders count once each; the notice follows the current scope", t => {
     const { state } = api;
-    const { sources, activeChannelKey, productsOnly } = state;
-    t.after(() => Object.assign(state, { sources, activeChannelKey, productsOnly }));
+    const { sources, activeChannelKey } = state;
+    t.after(() => Object.assign(state, { sources, activeChannelKey }));
     state.sources = api.parseLedger([salesHeader + ",Order Status",
         "RCW,2026,9,S820-ST-OR-US,S820,5,375,,Pending Approval",
         "RCW,2026,9,S820-ST-OR-US,S820,5,375,,Billed",
         "RCW,2026,9,POPKIT,POPKIT,10,0,,Pending Approval"].join("\n"), sheets.sales);
     state.activeChannelKey = "all";
-    state.productsOnly = false;
     assert.equal(api.buildPeriodDashboards(state.sources, "2026-09").rcw.yearlyTotals[2026].sales, 750);
     assert.equal(api.pendingApprovalNotes(8).length, 0);
-    assert.match(api.pendingApprovalNotes(9)[0], /RCW 待审批 15 件 .*375/);
-    state.productsOnly = true;
     assert.match(api.pendingApprovalNotes(9)[0], /RCW 待审批 5 件 .*375/);
     state.activeChannelKey = "nfm";
     assert.equal(api.pendingApprovalNotes(9).length, 0);
@@ -80,19 +77,18 @@ test("return rate matches channel-months, distinguishes missing and zero, and ne
         "Abt,2026,1,,S820,-1,-20,", "Abt,2026,1,,S820,-3,-30,", "Abt,2026,2,,S820,0,0,",
         "Abt,2026,3,,S820,,-2,", "Abt,2026,4,,S820,-6,-30,", "BSM,2026,1,,POP,-1,0,",
         "RCW,2025,1,,S820,-6,-60,"].join("\n"), sheets.returns);
-    const d = api.buildPeriodDashboards(sales, "2026-03", false, returns);
-    assert.equal(d.all.yearlyTotals[2026].qty, 755);
+    const d = api.buildPeriodDashboards(sales, "2026-03", returns);
+    assert.equal(d.all.yearlyTotals[2026].qty, 750);
     assert.equal(d.all.yearlyTotals[2026].sales, 1795);
-    assert.equal(d.all.returns.rate, 11 / 125);
+    assert.equal(d.all.returns.rate, 10 / 120);
     assert.equal(d.all.returns.covered.join(","), "Abt,BSM");
     assert.equal(d.nfm.returns.rate, null);
     assert.equal(d.rcw.returns.rate, null);
     assert.equal(d.bsm.returns.missingSales.join(","), "2");
     assert.equal(d.abt.returns.months.join(","), "1,2");
     assert.equal(d.abt.returns.rate, 4 / 100);
-    assert.equal(api.buildPeriodDashboards(sales, "2026-01", false, returns).abt.returns.rate, 4 / 40);
-    assert.equal(api.buildPeriodDashboards(sales, "2026-03", true, returns).all.returns.rate, 10 / 120);
-    const zeros = api.buildPeriodDashboards({ nfm: sales.nfm, abt: [] }, "2026-01", false,
+    assert.equal(api.buildPeriodDashboards(sales, "2026-01", returns).abt.returns.rate, 4 / 40);
+    const zeros = api.buildPeriodDashboards({ nfm: sales.nfm, abt: [] }, "2026-01",
         { nfm: [row(2026, 1, "S820", 0, 0)], abt: returns.abt });
     assert.equal(zeros.nfm.returns.rate, 0);
     assert.equal(zeros.abt.returns.rate, null);
@@ -109,19 +105,19 @@ test("historical returns cover a full year without changing the current cutoff o
         "Abt,2026,1,,S820,-2,-50,,,",
         "Abt,2026,9,,S820,-4,-75,,申请,"
     ].join("\n"), sheets.returns);
-    const dashboards = api.buildPeriodDashboards(sales, "2026-01", false, records);
-    const view = (year, key) => api.returnView(dashboards, records, year, false, key);
+    const dashboards = api.buildPeriodDashboards(sales, "2026-01", records);
+    const view = (year, key) => api.returnView(dashboards, records, year, key);
     assert.equal(view(2024, "all").info.rate, 1 / 50);
     const past = view(2025, "all");
-    assert.equal(past.info.requested, 5);
+    assert.equal(past.info.requested, 4);
     assert.equal(past.info.unpriced, 3);
     assert.equal(past.info.amount, 25);
-    assert.equal(past.info.rate, 5 / 60);
+    assert.equal(past.info.rate, 4 / 60);
     assert.equal(past.notes.filter(n => n.includes("整单")).length, 1);
-    assert.ok(past.notes.some(n => n.includes("月份待核实")));
+    assert.ok(!past.notes.some(n => n.includes("月份待核实")));
     assert.equal(view(2025, "abt").notes.length, 1);
     assert.equal(view(2025, "rcw").info.rate, null);
-    assert.equal(api.returnView(dashboards, records, 2025, true, "all").info.quantity, 4);
+    assert.equal(api.returnView(dashboards, records, 2025, "all").info.quantity, 4);
     assert.equal(view(2026, "all").info.quantity, 2);
     assert.equal(dashboards.all.returns.rate, 2 / 100);
 });
@@ -135,23 +131,23 @@ test("return trend and SKU breakdown reconcile across channels, adjustments, fil
         "BSM,2026,3,,T921,,-15,", "Abt,2026,1,S820-WT,S820,-2,-25,",
         "Abt,2026,3,,T921,-1,,", "Abt,2026,4,,T921,-3,-100,"
     ].join("\n"), sheets.returns);
-    const d = api.buildPeriodDashboards(sales, "2026-03", false, returns);
+    const d = api.buildPeriodDashboards(sales, "2026-03", returns);
     const data = api.buildReturnBreakdown([d.bsm, d.abt], d.all.yearKeys[2026], "sku", "qty");
     assert.equal(d.all.returns.amount, 105);
     assert.equal(d.all.returns.quantity, 8);
     assert.equal(d.nfm.returns.amount, null);
     assert.equal(d.all.returns.rate, 8 / 250);
-    assert.deepEqual([...data.series[0].data], [5, 0, null]);
+    assert.deepEqual([...data.series[0].data], [5, null, null]);
     assert.deepEqual([...data.series[1].data], [2, null, 1]);
     assert.equal(data.ranking[0].name, "S820");
     assert.equal(data.ranking[0].qty, 7);
     assert.equal(data.ranking[0].sales, 90);
     assert.equal(data.ranking[0].channels.size, 2);
     const individual = api.buildReturnBreakdown([d.bsm], d.bsm.yearKeys[2026], "specificSku", "sales");
-    assert.deepEqual([...individual.series[0].data], [65, 0, 15]);
+    assert.deepEqual([...individual.series[0].data], [65, null, 15]);
     assert.equal(individual.ranking[0].name, "S820-BK");
     assert.equal(individual.ranking[1].qty, null);
-    const filtered = api.buildPeriodDashboards(sales, "2026-02", true, returns);
+    const filtered = api.buildPeriodDashboards(sales, "2026-02", returns);
     assert.equal(filtered.all.returns.amount, 90);
     assert.equal(filtered.bsm.returns.months.join(","), "1");
     assert.equal(api.buildReturnBreakdown([d.nfm], d.nfm.yearKeys[2026], "sku", "sales").series.length, 0);
@@ -170,11 +166,31 @@ test("net totals include adjustments, amount-only rows, quantity-only rows and r
     assert.equal(d.yearlyTotals[2026].qty, 12);
     assert.equal(d.monthlyTotals["2026-01"].sales, 950);
     assert.equal(d.productMixSinceStart.totalSales, 970);
-    const products = api.buildPeriodDashboards({ nfm: records }, "2026-01", true);
-    assert.equal(products.nfm.yearlyTotals[2026].sales, 970);
-    assert.equal(products.nfm.baseSkus.join(","), "T921");
+    assert.equal(d.baseSkus.join(","), "T921");
     assert.equal(d.productMixSinceStart.items[0].specificItems.length, 2);
     assert.equal(d.productMixSinceStart.items[0].qtyShare, 1);
+});
+
+test("headphone units exclude materials and credits but retain samples and unpriced units across channels", () => {
+    const orders = [
+        row(2025, 8, "8020800242", 300, 0), row(2025, 11, "Over / Under Receiving", -1, -432),
+        row(2025, 11, "S820", 15, 1500), row(2026, 1, "POPGRA", 1, 0),
+        row(2026, 1, "POP", 5, 0), row(2026, 1, "POPKIT", 10, 0),
+        row(2026, 1, "E320", 3, 0), row(2026, 1, "C120", 2, ""),
+        row(2026, 1, "S820-POP-KIT", 3, 0), row(2026, 1, "S820-BK", 4, 450),
+        row(2026, 1, "T010-WT", 6, 600), row(2026, 2, "C610", 30, 3100)
+    ];
+    const channels = api.buildPeriodDashboards({ nfm: orders, abt: orders, rcw: orders, bsm: orders }, "2026-01");
+    for (const key of ["nfm", "abt", "rcw", "bsm", "all"]) {
+        const d = channels[key], factor = key === "all" ? 4 : 1;
+        assert.equal(d.yearlyTotals[2025].qty, 15 * factor);
+        assert.equal(d.yearlyTotals[2025].sales, 1068 * factor);
+        assert.equal(d.yearlyTotals[2026].qty, 15 * factor);
+        assert.equal(d.monthlyTotals["2026-01"].qty, 15 * factor);
+        assert.equal(d.productMixSinceStart.totalQty, 15 * factor);
+        assert.equal(d.productMixSinceStart.items.find(item => item.sku === "S820").specificItems.length, 1);
+        assert.equal(d.baseSkus.length, 4);
+    }
 });
 
 test("common cutoff excludes future sales, compares the same months and preserves full prior years", () => {
@@ -201,12 +217,11 @@ test("target progress compares the same months across all three years for either
         row(2025, 2, "S820", 12, 150), row(2025, 4, "POP", 3, 0), row(2025, 12, "S820", 15, 250),
         row(2026, 1, "S820", 9, 180), row(2026, 12, "S820", 21, 420)
     ];
-    const progress = (month, metric, products = false) => api.channelProgress(
-        api.buildPeriodDashboards({ nfm: records }, "2026-" + month, products).nfm, metric);
-    assert.deepEqual({ ...progress("06", "qty") }, { prior: 15, current: 9, priorGrowth: 0.5, growth: -0.4 });
+    const progress = (month, metric) => api.channelProgress(
+        api.buildPeriodDashboards({ nfm: records }, "2026-" + month).nfm, metric);
+    assert.deepEqual({ ...progress("06", "qty") }, { prior: 12, current: 9, priorGrowth: 0.2, growth: -0.25 });
     assert.deepEqual({ ...progress("06", "sales") }, { prior: 150, current: 180, priorGrowth: 0.5, growth: 0.2 });
     assert.deepEqual({ ...progress("12", "sales") }, { prior: 400, current: 600, priorGrowth: 1, growth: 0.5 });
-    assert.deepEqual({ ...progress("06", "qty", true) }, { prior: 12, current: 9, priorGrowth: 0.2, growth: -0.25 });
     assert.deepEqual({ ...progress("01", "qty") }, { prior: null, current: 9, priorGrowth: null, growth: null });
     const zero = api.buildPeriodDashboards({ abt: [row(2024, 1, "S820", 1, 50), row(2025, 1, "S820", 0, 0)] }, "2026-01");
     assert.deepEqual({ ...api.channelProgress(zero.abt, "sales") }, { prior: 0, current: null, priorGrowth: -1, growth: null });

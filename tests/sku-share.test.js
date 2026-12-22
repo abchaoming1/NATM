@@ -33,12 +33,11 @@ function harness() {
         "getSelectedSkuTrendList", "getSkuMonthlyShare", "renderSkuMultiTrend"].forEach(name => vm.runInContext(functionSource(name), context));
     const dashboard = {
         channel: { key: "nfm", label: "NFM", accent: "#0f766e" },
-        baseSkus: ["A", "B", "Adjustment"],
+        baseSkus: ["A", "B"],
         monthKeys: ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05"],
         skuMonthly: {
             A: { "2026-01": { qty: 60 }, "2026-02": { qty: 0 }, "2026-03": { qty: -2 }, "2026-04": { qty: 120 } },
-            B: { "2026-01": { qty: 35 }, "2026-02": { qty: 0 }, "2026-03": { qty: 0 }, "2026-04": { qty: -20 } },
-            Adjustment: { "2026-01": { qty: 5 }, "2026-04": { qty: 0 } }
+            B: { "2026-01": { qty: 40 }, "2026-02": { qty: 0 }, "2026-03": { qty: 0 }, "2026-04": { qty: -20 } }
         },
         monthlyTotals: {
             "2026-01": { qty: 100 }, "2026-02": { qty: 0 }, "2026-03": { qty: -2 },
@@ -49,12 +48,12 @@ function harness() {
     return { context, dashboard, chart };
 }
 
-test("share uses the full monthly total, including adjustments, without rounding inputs", () => {
+test("share uses the full monthly total, including signed headphone quantities, without rounding inputs", () => {
     const { context: c, dashboard: d } = harness();
     assert.equal(c.getSkuMonthlyShare(d, "A", "2026-01"), 60);
     assert.equal(d.baseSkus.reduce((sum, sku) => sum + c.getSkuMonthlyShare(d, sku, "2026-01"), 0), 100);
     d.monthlyTotals["2026-01"].qty = 300;
-    assert.equal(c.getSkuMonthlyShare(d, "B", "2026-01"), 35 / 300 * 100);
+    assert.equal(c.getSkuMonthlyShare(d, "B", "2026-01"), 40 / 300 * 100);
 });
 
 test("zero or negative monthly totals are undefined; missing SKU rows in a positive month are zero", () => {
@@ -92,7 +91,7 @@ test("switching to quantity keeps selections, raw values and negative returns", 
     c.renderSkuMultiTrend(d);
     assert.equal(chart.option.series.length, 1);
     assert.equal(chart.option.series[0].type, "line");
-    assert.equal(chart.option.series[0].data[0], 35);
+    assert.equal(chart.option.series[0].data[0], 40);
     assert.equal(chart.option.series[0].data[3], -20);
     assert.equal(chart.option.yAxis.max, undefined);
 });
@@ -121,10 +120,10 @@ test("legend deselection updates the matching channel selection and chart", () =
 test("tooltip includes the channel, full denominator, raw quantity and 1-decimal share", () => {
     const { context: c, dashboard: d, chart } = harness();
     c.renderSkuMultiTrend(d);
-    const tooltip = chart.option.tooltip.formatter([{ axisValue: "2026-01", seriesName: "B", value: 35, marker: "" }]);
+    const tooltip = chart.option.tooltip.formatter([{ axisValue: "2026-01", seriesName: "B", value: 40, marker: "" }]);
     assert.match(tooltip, /NFM/);
     assert.match(tooltip, /100\.0/);
-    assert.match(tooltip, /35\.0.*35\.0%/);
+    assert.match(tooltip, /40\.0.*40\.0%/);
     assert.equal(chart.option.series[0].label.formatter({ value: 12.345 }), "12.3%");
     assert.equal(chart.option.series[0].label.formatter({ value: 1.2 }), "");
 });

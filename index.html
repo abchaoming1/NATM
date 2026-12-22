@@ -8,11 +8,11 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link href="components.css?v=20261215" rel="stylesheet">
-        <link href="dashboard.css?v=20261216-5" rel="stylesheet">
+        <link href="dashboard.css?v=20261222-2" rel="stylesheet">
         <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
         <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
         <script defer src="pricing-data.js?v=20261215"></script>
-        <script defer src="app.js?v=20261222-1"></script>
+        <script defer src="app.js?v=20261222-2"></script>
     </head>
     <body>
         <aside class="rail">
@@ -44,9 +44,7 @@
                 <div class="page-title"><h1 id="pageTitle">经营总览</h1><span id="scopeLabel">全部渠道</span></div>
                 <div class="tools">
                     <span id="statusBadge" role="status" class="status-badge loading">读取中</span>
-                    <select id="salesBasis" aria-label="销售统计口径" title="仅商品按基础 SKU 识别，排除物料、未归属调整及其他编码">
-                        <option value="all">源表全部</option><option value="products">仅商品</option>
-                    </select>
+                    <span id="salesBasis" title="仅计耳机进货件数，不计 POP、其他物料或未归属数量调整">纯耳机销量</span>
                     <label id="periodField"><span>累计至</span><select id="cutoff" aria-label="2026 年销售累计至" disabled><option>2026 年</option></select></label>
                     <button id="refreshBtn" title="刷新销售数据" aria-label="刷新销售数据"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4v6h-6 M3 20v-6h6 M21 10a9 9 0 0 0-16-4 M3 14a9 9 0 0 0 16 4"/></svg></button>
                 </div>
@@ -344,7 +342,7 @@
                     <details id="coverage">
                         <summary>数据范围与计算口径</summary>
                         <div id="sourceStatus"></div>
-                        <p>Sell-in 取 Sales Data 的进货量与美元销售额，不代表终端售出，不另扣退货。空白 SKU 计入源表总额。「仅商品」只统计基础型号为一个字母加三位数字的记录，排除 POP、其他编码及未归属调整，全年目标不变。整月无记录显示「—」，单店月均仍按自然月计算。同比对比去年相同月份，基期为零时显示「—」。</p>
+                        <p>销量为耳机进货量（Sell-in），不代表终端售出，不另扣退货。按耳机型号统计，保留样机、待补价耳机和型号内的数量调整；不计 POP、其他物料及未归属调整件数。销售额按销售表美元净额计算，保留贷项等金额调整。整月无记录显示「—」，单店月均按自然月计算。同比对比去年相同月份，基期为零时显示「—」。</p>
                         <p>退货率 = <a id="returnsLink" target="_blank" rel="noreferrer">Return Data 退货表</a>已录入的退货件数（各渠道合计取绝对值）÷ 对应渠道同月销量。空白不视为零退货，明确填写 0 的月份纳入分母。汇总按件数计算，不平均渠道百分比。</p>
                         <p>数据截止于各表已录入的月份，最新月可能仍在补录。待办、POP 和样机编辑保存在当前浏览器。</p>
                     </details>

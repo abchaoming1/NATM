@@ -56,34 +56,34 @@ test("builds four channel rows plus a direct NATM total row", () => {
     const { context, dashboards } = harness();
     const model = context.buildAnnualSkuShareModel(dashboards);
     assert.deepEqual(Array.from(model.rows, row => row.label), ["NFM", "Abt", "BSM", "RCW", "NATM 总量"]);
-    assert.equal(model.totalRow.total, 290);
+    assert.equal(model.totalRow.total, 280);
     assert.equal(model.totalRow.latestMonthKey, "2026-08");
     assert.equal(model.totalRow.quantities.S820, 140);
     assert.equal(model.totalRow.quantities.T920, 80);
     assert.equal(model.skus.includes("S700"), false);
 });
 
-test("groups POP and adjustment rows into Other without changing the denominator", () => {
+test("excludes materials from both the chart and the share denominator", () => {
     const { context, dashboards } = harness();
     const model = context.buildAnnualSkuShareModel(dashboards);
     const nfm = model.rows[0];
     const rcw = model.rows[3];
-    assert.equal(nfm.quantities.Other, 0);
-    assert.equal(rcw.quantities.Other, 10);
+    assert.equal(model.skus.includes("Other"), false);
+    assert.equal(rcw.total, 20);
     assert.equal(nfm.total, 100);
     assert.equal(context.getAnnualSkuShare(nfm, "S820"), 80);
-    assert.ok(Math.abs(context.getAnnualSkuShare(rcw, "Other") - 100 / 3) < 1e-9);
+    assert.equal(context.getAnnualSkuShare(rcw, "T920"), 100);
 });
 
 test("shares retain negative returns and reconcile to 100% for every positive row", () => {
     const { context, dashboards } = harness();
-    dashboards.nfm = makeDashboard("NFM", "2026-08", { S820: [110, 0], T920: [0, 0], "未归属调整": [-10, 0] });
+    dashboards.nfm = makeDashboard("NFM", "2026-08", { S820: [110, 0], T920: [-10, 0] });
     const model = context.buildAnnualSkuShareModel(dashboards);
     model.rows.forEach(row => {
         const sum = model.skus.reduce((total, sku) => total + context.getAnnualSkuShare(row, sku), 0);
         assert.ok(Math.abs(sum - 100) < 1e-9, row.label + " should reconcile to 100%");
     });
-    assert.equal(context.getAnnualSkuShare(model.rows[0], "Other"), -10);
+    assert.equal(context.getAnnualSkuShare(model.rows[0], "T920"), -10);
 });
 
 test("does not calculate a share for a zero or negative channel total", () => {
