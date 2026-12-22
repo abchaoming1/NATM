@@ -533,7 +533,7 @@
 
     function csvUrlForSheet(sheetId, cacheKey) {
         // The visualization endpoint filters hidden rows and may infer extra header rows.
-        const range = sheetId === CONFIG.sheets.returns.gid ? "A:J" : "A:H";
+        const range = "A:J";
         return "https://docs.google.com/spreadsheets/d/" + CONFIG.workbookId +
             "/export?format=csv&gid=" + sheetId + "&range=" + range + "&_=" + cacheKey;
     }
@@ -704,6 +704,17 @@
         renderPage();
     }
 
+    function pendingApprovalNotes(month) {
+        return visibleChannels().flatMap(({ key, label }) => {
+            const rows = (state.sources[key] || []).filter(row => row.pendingApproval &&
+                row.year === 2026 && row.month <= month && (!state.productsOnly || isBaseProductSku(row.sku)));
+            if (!rows.length) return [];
+            const qty = rows.reduce((sum, row) => sum + row.qty, 0);
+            const sales = rows.reduce((sum, row) => sum + row.sales, 0);
+            return [label + " 待审批 " + formatNumber(qty) + " 件 / " + formatCurrency(sales) + "，已计入合计。"];
+        });
+    }
+
     function renderScopeNote(dashboard) {
         const excluded = visibleChannels().flatMap(channel => state.sources[channel.key] || [])
             .filter(row => !isBaseProductSku(row.sku) && row.month <= dashboard.latestMonthNumber);
@@ -712,10 +723,12 @@
         const diff = [2026, 2025].map(delta);
         const hasDiff = diff.some(value => value.qty || Math.abs(value.sales) > 0.005);
         const note = byId("scopeNote");
-        note.hidden = !hasDiff;
-        note.textContent = (state.productsOnly ? "已排除" : "已计入") + "物料及非标准编码记录，" +
+        const messages = pendingApprovalNotes(dashboard.latestMonthNumber);
+        if (hasDiff) messages.push((state.productsOnly ? "已排除" : "已计入") + "物料及非标准编码记录，" +
             diff.map((value, i) => (i ? "去年同期 " : "今年累计 ") + formatNumber(value.qty) + " 件 / " +
-                formatCurrency(value.sales)).join("，") + "。";
+                formatCurrency(value.sales)).join("，") + "。");
+        note.hidden = messages.length === 0;
+        note.textContent = messages.join(" ");
     }
 
     async function loadData() {
@@ -1360,6 +1373,8 @@
             rawSku: primarySku,
             sku: baseSku(primarySku),
             specificSku: specificSku || primarySku,
+            pendingApproval: sheet === CONFIG.sheets.sales &&
+                String(row["Order Status"] || "").trim().toLowerCase() === "pending approval",
             ...(sheet === CONFIG.sheets.returns && {
                 requested: row["退货口径"] === "申请",
                 review: String(row["核对备注"] || "").trim()

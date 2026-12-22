@@ -9,7 +9,7 @@ const api = vm.runInNewContext(code.split("    function initNavigation()")[0] + 
     return { CONFIG, state, buildPeriodDashboards, normalizeRecord, calculateGrowth, channelProgress,
         csvUrlForSheet, parseLedger, returnView, buildReturnBreakdown, getTarget, storeMonthlyMetric, promoInMonth,
         currentProfile, normalizeRequestPlan, formatProductPrice, parsePromoCsv, coversPeriod,
-        normalizePopPlan, popMatchesChannel };
+        normalizePopPlan, popMatchesChannel, pendingApprovalNotes };
 })();`, {
     window: {}, document: { getElementById() {}, querySelector() {} },
     // Simple unquoted fixtures exercise header handling without a network dependency.
@@ -27,11 +27,30 @@ const sheets = api.CONFIG.sheets;
 const salesHeader = "Channel,Year, Month,Specific SKU,SKU,Total Quantity Sold,Total Sales,Warehouse";
 const returnsHeader = "Channel,Year,Month,Specific SKU,SKU,Return Quantity,Return Amount,Warehouse";
 
+test("separate pending and billed orders count once each; the notice follows the current scope", t => {
+    const { state } = api;
+    const { sources, activeChannelKey, productsOnly } = state;
+    t.after(() => Object.assign(state, { sources, activeChannelKey, productsOnly }));
+    state.sources = api.parseLedger([salesHeader + ",Order Status",
+        "RCW,2026,9,S820-ST-OR-US,S820,5,375,,Pending Approval",
+        "RCW,2026,9,S820-ST-OR-US,S820,5,375,,Billed",
+        "RCW,2026,9,POPKIT,POPKIT,10,0,,Pending Approval"].join("\n"), sheets.sales);
+    state.activeChannelKey = "all";
+    state.productsOnly = false;
+    assert.equal(api.buildPeriodDashboards(state.sources, "2026-09").rcw.yearlyTotals[2026].sales, 750);
+    assert.equal(api.pendingApprovalNotes(8).length, 0);
+    assert.match(api.pendingApprovalNotes(9)[0], /RCW 待审批 15 件 .*375/);
+    state.productsOnly = true;
+    assert.match(api.pendingApprovalNotes(9)[0], /RCW 待审批 5 件 .*375/);
+    state.activeChannelKey = "nfm";
+    assert.equal(api.pendingApprovalNotes(9).length, 0);
+});
+
 test("consolidated ledgers map channels, preserve specific SKUs and order months independently of rows", () => {
     const url = new URL(api.csvUrlForSheet(sheets.sales.gid, 1));
     assert.ok(url.pathname.endsWith("/export"));
     assert.equal(url.searchParams.get("gid"), "1612202601");
-    assert.equal(url.searchParams.get("range"), "A:H");
+    assert.equal(url.searchParams.get("range"), "A:J");
     assert.equal(sheets.returns.gid, 1612202602);
     assert.equal(new URL(api.csvUrlForSheet(sheets.returns.gid, 1)).searchParams.get("range"), "A:J");
     const records = api.parseLedger([salesHeader, "NFM,2026,2,S820-BK,,8,125.5,",
