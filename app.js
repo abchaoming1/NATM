@@ -2820,6 +2820,7 @@
         const target = byId(standalone ? "popUpdates" : "launchAndPop");
         if (els.popPlanPanel.parentElement !== target) target.append(els.popPlanPanel);
         const key = standalone ? state.activeChannelKey : "all";
+        byId("bsmPopVisit").hidden = !standalone || (key !== "all" && key !== "bsm");
         const matches = row => popMatchesChannel(row.channel, key);
         const combos = plan.currentCombos.filter(matches);
         const updates = plan.updates.filter(matches);
@@ -4885,6 +4886,32 @@
     }
 
     if (els.popPlanPanel) {
+        const visitPhotos = [...byId("bsmPopVisit").querySelectorAll("a")];
+        const viewer = byId("popPhotoViewer");
+        let photoIndex = 0;
+        function showPhoto(index) {
+            photoIndex = (index + visitPhotos.length) % visitPhotos.length;
+            const link = visitPhotos[photoIndex];
+            const image = viewer.querySelector("img");
+            image.src = link.href;
+            image.alt = link.querySelector("img").alt;
+            byId("popPhotoTitle").textContent = (photoIndex + 1) + " / " + visitPhotos.length + " · " + link.textContent.trim();
+        }
+        visitPhotos.forEach((link, index) => link.addEventListener("click", event => {
+            if (!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            showPhoto(index);
+            viewer.showModal();
+        }));
+        viewer.addEventListener("click", event => {
+            if (event.target === viewer || event.target.hasAttribute("data-close-photo")) viewer.close();
+            if (event.target.dataset.step) showPhoto(photoIndex + Number(event.target.dataset.step));
+        });
+        viewer.addEventListener("keydown", event => {
+            if (event.key === "ArrowLeft") showPhoto(photoIndex - 1);
+            if (event.key === "ArrowRight") showPhoto(photoIndex + 1);
+        });
+
         els.popPlanPanel.addEventListener("click", event => {
             const addButton = event.target.closest("[data-pop-add]");
             if (addButton) {

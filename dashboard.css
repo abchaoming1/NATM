@@ -293,6 +293,27 @@ td [data-choose]:hover { text-decoration: underline; }
 .pop-plan-card .editable-table td[colspan] { position: static; text-align: center; color: var(--muted); padding: 24px; }
 .pop-plan-card .table-note { margin-top: 0; }
 #popUpdates .info-card-head { display: none; }
+.pop-visit h2 span { margin-left: 8px; color: var(--teal); font-size: 14px; }
+.pop-visit p { margin: 5px 0 14px; color: var(--muted); font-size: 13px; }
+.pop-visit-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.pop-visit-photos a { font-size: 13px; font-weight: 600; color: var(--ink); cursor: zoom-in; }
+.pop-visit-photos img {
+    display: block; width: 100%; height: clamp(160px, 16vw, 255px); object-fit: cover;
+    border-radius: 9px; margin-bottom: 7px;
+}
+.pop-visit-photos img[src$="bsm-pop-floor.jpg"] { object-position: right center; }
+.pop-visit-photos a:hover { color: var(--teal); }
+#popPhotoViewer { padding: 0; border: 0; margin: auto; border-radius: 12px; color: var(--ink); }
+#popPhotoViewer::backdrop { background: #091c21db; }
+#popPhotoViewer img { display: block; width: min(92vw, 1040px); height: 78dvh; object-fit: contain; background: #101a1c; }
+#popPhotoViewer div { display: flex; align-items: center; gap: 6px; padding: 6px 10px; }
+#popPhotoTitle { flex: 1; text-align: center; font-size: 13px; }
+#popPhotoViewer button { min-width: 44px; min-height: 44px; color: var(--teal); font-weight: 700; }
+#popPhotoViewer [data-step] { font-size: 26px; }
+@media (max-width: 850px) {
+    .pop-visit-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .pop-visit-photos img { height: auto; aspect-ratio: 1; }
+}
 .editable-table-head { margin-bottom: 10px; }
 .launch-timeline-item { min-width: 0; }
 .launch-timeline-copy { overflow-wrap: anywhere; }

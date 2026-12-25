@@ -8,11 +8,11 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link href="components.css?v=20261215" rel="stylesheet">
-        <link href="dashboard.css?v=20261222-2" rel="stylesheet">
+        <link href="dashboard.css?v=20261224-pop" rel="stylesheet">
         <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
         <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
         <script defer src="pricing-data.js?v=20261215"></script>
-        <script defer src="app.js?v=20261222-2"></script>
+        <script defer src="app.js?v=20261224-pop"></script>
     </head>
     <body>
         <aside class="rail">
@@ -285,6 +285,28 @@
                     <div id="channelStrategyGrid" class="stack" hidden></div>
                 </section>
                 <section class="view" id="popUpdates" hidden>
+                    <article class="panel pop-visit" id="bsmPopVisit" hidden>
+                        <h2>BSM 门店实拍 <span lang="en">Atlanta &amp; Miami</span></h2>
+                        <p>巡店照片中可见 OpenDots ONE 和 OpenDots 2 两版背板。建议逐店核对背板、试戴机和价签是否对应。</p>
+                        <div class="pop-visit-photos">
+                            <a href="assets/bsm-pop-opendots-one.jpg" target="_blank" rel="noopener">
+                                <img src="assets/bsm-pop-opendots-one.jpg" alt="OpenDots ONE 背板与试戴台" loading="lazy">
+                                OpenDots ONE 背板
+                            </a>
+                            <a href="assets/bsm-pop-opendots-2.jpg" target="_blank" rel="noopener">
+                                <img src="assets/bsm-pop-opendots-2.jpg" alt="OpenDots 2 背板与下方陈列柜正面" loading="lazy">
+                                OpenDots 2 背板
+                            </a>
+                            <a href="assets/bsm-pop-floor.jpg" target="_blank" rel="noopener">
+                                <img src="assets/bsm-pop-floor.jpg" alt="耳机区内靠近 Garmin 展台的 Shokz 展柜" loading="lazy">
+                                耳机区展位
+                            </a>
+                            <a href="assets/bsm-pop-demos.jpg" target="_blank" rel="noopener">
+                                <img src="assets/bsm-pop-demos.jpg" alt="OpenDots 2 灯箱下的试戴机、底座和柜内价签" loading="lazy">
+                                试戴机与价签
+                            </a>
+                        </div>
+                    </article>
                     <div id="popPlanPanel"></div>
                 </section>
                 <section class="view" id="promoSection" hidden>
@@ -464,6 +486,15 @@
                 </div>
             </form>
         </div>
+        <dialog id="popPhotoViewer" aria-labelledby="popPhotoTitle">
+            <img alt="">
+            <div>
+                <button type="button" data-step="-1" aria-label="上一张">‹</button>
+                <span id="popPhotoTitle" aria-live="polite"></span>
+                <button type="button" data-step="1" aria-label="下一张">›</button>
+                <button type="button" data-close-photo autofocus>关闭</button>
+            </div>
+        </dialog>
         <div id="popPlanEditor" class="action-editor" hidden aria-hidden="true">
             <div class="action-editor-backdrop" data-pop-editor-close="1"></div>
             <form id="popPlanEditorForm" class="action-editor-dialog" aria-modal="true" role="dialog" aria-labelledby="popPlanEditorHeading">
