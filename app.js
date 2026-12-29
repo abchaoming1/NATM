@@ -1,68 +1,68 @@
 (function() {
     const WORKBOOK_ID = "1-3zBJZvum5M7yLED_ZUbpMugmkWZeTCFZVAvs1F4QqE";
-    const CHANNEL_PRODUCT_PRICING = window.CHANNEL_PRODUCT_PRICING || {};
+    const CHANNEL_MSRP = window.CHANNEL_MSRP || {};
     const PROMO_CALENDARS = {
         nfm: {
             source: "20260414 Shokz Q2 Promotion Calendar-NFM.xlsx",
             rows: [
-                { month: "April", date: "4.29-5.10", product: "OpenRun Pro2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, rebate: 22.32, models: ["S820-ST-BK", "S820-ST-OR", "S821-MN-BK", "S821-MN-OR"] },
-                { month: "April", date: "4.29-5.10", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, rebate: 22.32, models: ["S803-MN-BK", "S803-MN-BL", "S803-ST-BK", "S803-ST-BL", "S803-ST-RD"] },
-                { month: "April", date: "4.29-5.10", product: "OpenFit 2+", discount: 0.15, priceAsIs: 199.95, priceToBe: 169.95, saving: 30, rebate: 16.74, models: ["T921-ST-BK", "T921-ST-GY"] },
-                { month: "April", date: "4.29-5.10", product: "OpenDots ONE", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, rebate: 22.32, models: ["E310-ST-BK", "E310-ST-BG"] },
-                { month: "May", date: "5.18-5.25", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, rebate: 22.32, models: ["T511-ST-BK", "T511-ST-WT", "T511-ST-PK"] },
-                { month: "May", date: "5.18-5.25", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, rebate: 13.95, models: ["S661-ST-BL", "S661-ST-GY", "S661-ST-PK", "S661-ST-WT"] }
+                { month: "April", date: "4.29-5.10", product: "OpenRun Pro2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, models: ["S820-ST-BK", "S820-ST-OR", "S821-MN-BK", "S821-MN-OR"] },
+                { month: "April", date: "4.29-5.10", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, models: ["S803-MN-BK", "S803-MN-BL", "S803-ST-BK", "S803-ST-BL", "S803-ST-RD"] },
+                { month: "April", date: "4.29-5.10", product: "OpenFit 2+", discount: 0.15, priceAsIs: 199.95, priceToBe: 169.95, saving: 30, models: ["T921-ST-BK", "T921-ST-GY"] },
+                { month: "April", date: "4.29-5.10", product: "OpenDots ONE", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, models: ["E310-ST-BK", "E310-ST-BG"] },
+                { month: "May", date: "5.18-5.25", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, models: ["T511-ST-BK", "T511-ST-WT", "T511-ST-PK"] },
+                { month: "May", date: "5.18-5.25", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, models: ["S661-ST-BL", "S661-ST-GY", "S661-ST-PK", "S661-ST-WT"] }
             ]
         },
         rcw: {
             source: "20260414 Shokz Q2 Promotion Calendar-RCW.xlsx",
             rows: [
-                { month: "April", date: "4.29-5.10", product: "OpenRun Pro2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, rebate: 24, models: ["S820-ST-BK", "S820-ST-OR", "S821-MN-BK", "S821-MN-OR"] },
-                { month: "April", date: "4.29-5.10", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, rebate: 24, models: ["S803-MN-BK", "S803-MN-BL", "S803-ST-BK", "S803-ST-BL", "S803-ST-RD"] },
-                { month: "April", date: "4.29-5.10", product: "OpenFit 2+", discount: 0.15, priceAsIs: 199.95, priceToBe: 169.95, saving: 30, rebate: 18, models: ["T921-ST-BK", "T921-ST-GY"] },
-                { month: "April", date: "4.29-5.10", product: "OpenDots ONE", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, rebate: 24, models: ["E310-ST-BK", "E310-ST-BG"] },
-                { month: "May", date: "5.18-5.25", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, rebate: 24, models: ["T511-ST-BK", "T511-ST-WT", "T511-ST-PK"] },
-                { month: "May", date: "5.18-5.25", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, rebate: 15, models: ["S661-ST-BL", "S661-ST-GY", "S661-ST-PK", "S661-ST-WT"] }
+                { month: "April", date: "4.29-5.10", product: "OpenRun Pro2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, models: ["S820-ST-BK", "S820-ST-OR", "S821-MN-BK", "S821-MN-OR"] },
+                { month: "April", date: "4.29-5.10", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, models: ["S803-MN-BK", "S803-MN-BL", "S803-ST-BK", "S803-ST-BL", "S803-ST-RD"] },
+                { month: "April", date: "4.29-5.10", product: "OpenFit 2+", discount: 0.15, priceAsIs: 199.95, priceToBe: 169.95, saving: 30, models: ["T921-ST-BK", "T921-ST-GY"] },
+                { month: "April", date: "4.29-5.10", product: "OpenDots ONE", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, models: ["E310-ST-BK", "E310-ST-BG"] },
+                { month: "May", date: "5.18-5.25", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, models: ["T511-ST-BK", "T511-ST-WT", "T511-ST-PK"] },
+                { month: "May", date: "5.18-5.25", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, models: ["S661-ST-BL", "S661-ST-GY", "S661-ST-PK", "S661-ST-WT"] }
             ]
         },
         abt: {
             source: "20260414 Shokz Q2 Promotion Calendar-Abt.xlsx",
             rows: [
-                { month: "April", date: "4.29-5.10", product: "OpenRun Pro2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, rebate: 24, models: ["S820-ST-BK", "S820-ST-OR", "S821-MN-BK", "S821-MN-OR"] },
-                { month: "April", date: "4.29-5.10", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, rebate: 24, models: ["S803-MN-BK", "S803-MN-BL", "S803-ST-BK", "S803-ST-BL", "S803-ST-RD"] },
-                { month: "April", date: "4.29-5.10", product: "OpenFit 2+", discount: 0.15, priceAsIs: 199.95, priceToBe: 169.95, saving: 30, rebate: 18, models: ["T921-ST-BK", "T921-ST-GY"] },
-                { month: "April", date: "4.29-5.10", product: "OpenDots ONE", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, rebate: 24, models: ["E310-ST-BK", "E310-ST-BG"] },
-                { month: "May", date: "5.18-5.25", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, rebate: 24, models: ["T511-ST-BK", "T511-ST-WT", "T511-ST-PK"] },
-                { month: "May", date: "5.18-5.25", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, rebate: 15, models: ["S661-ST-BL", "S661-ST-GY", "S661-ST-PK", "S661-ST-WT"] }
+                { month: "April", date: "4.29-5.10", product: "OpenRun Pro2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, models: ["S820-ST-BK", "S820-ST-OR", "S821-MN-BK", "S821-MN-OR"] },
+                { month: "April", date: "4.29-5.10", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, models: ["S803-MN-BK", "S803-MN-BL", "S803-ST-BK", "S803-ST-BL", "S803-ST-RD"] },
+                { month: "April", date: "4.29-5.10", product: "OpenFit 2+", discount: 0.15, priceAsIs: 199.95, priceToBe: 169.95, saving: 30, models: ["T921-ST-BK", "T921-ST-GY"] },
+                { month: "April", date: "4.29-5.10", product: "OpenDots ONE", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, models: ["E310-ST-BK", "E310-ST-BG"] },
+                { month: "May", date: "5.18-5.25", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, models: ["T511-ST-BK", "T511-ST-WT", "T511-ST-PK"] },
+                { month: "May", date: "5.18-5.25", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, models: ["S661-ST-BL", "S661-ST-GY", "S661-ST-PK", "S661-ST-WT"] }
             ]
         },
         bsm: {
             source: "20260411 Shokz Q2 Promotion Calendar-BSM.xlsx",
             rows: [
-                { month: "Jan", date: "1.1-1.14", product: "OpenRun Pro", discount: 0.3, priceAsIs: 159.95, priceToBe: 109.95, saving: 50, rebate: 30, models: ["S810STBK", "S810STBL", "S810STPK", "S811MNBG", "S811MNBK"] },
-                { month: "Jan", date: "1.1-1.14", product: "OpenSwim Pro", discount: 0.15, priceAsIs: 179.95, priceToBe: 149.95, saving: 30, rebate: 18, models: ["S710STRD", "S710STGY"] },
-                { month: "Jan", date: "1.7-1.20", product: "OpenFit", discount: 0.15, priceAsIs: 159.95, priceToBe: 134.95, saving: 25, rebate: 15, models: ["T910STBG", "T910STBK"] },
-                { month: "Jan", date: "1.7-1.20", product: "OpenFit2", discount: 0.15, priceAsIs: 179.95, priceToBe: 149.95, saving: 30, rebate: 18, models: ["T920STBG", "T920STBK"] },
-                { month: "Feb", date: "1.26-2.3", product: "OpenMove", discount: 0, priceAsIs: 79.95, priceToBe: 49.95, saving: 30, rebate: 18, models: ["S661STBL", "S661STGY", "S661STPK", "S661STWT"] },
-                { month: "Feb", date: "2.4-2.14", product: "OpenRun Pro2", discount: 0.15, priceAsIs: 179.95, priceToBe: 149.95, saving: 30, rebate: 18, models: ["S820STBK", "S820STOR", "S821MNBK", "S821MNOR"] },
-                { month: "Feb", date: "2.4-2.14", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, rebate: 24, models: ["T511STBK", "T511STWT", "T511STPK"] },
-                { month: "Feb", date: "2.4-2.14", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, rebate: 24, models: ["S710STRD", "S710STGY"] },
-                { month: "Feb", date: "2.4-2.14", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, rebate: 24, models: ["S803MNBK", "S803MNBL", "S803STBK", "S803STBL", "S803STRD"] },
-                { month: "Feb", date: "2.4-2.14", product: "OpenFit2", discount: 0.15, priceAsIs: 179.95, priceToBe: 149.95, saving: 30, rebate: 18, models: ["T920STBG", "T920STBK"] },
-                { month: "Feb", date: "2.4-2.14", product: "OpenDots ONE", discount: 0.15, priceAsIs: 199.95, priceToBe: 169.95, saving: 30, rebate: 18, models: ["E310STBK", "E310STBG"] },
-                { month: "Feb", date: "2.4-2.14", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, rebate: 15, models: ["S661STBL", "S661STGY", "S661STPK", "S661STWT"] },
-                { month: "Mar", date: "3.4-3.17", product: "OpenRun Pro", discount: 0.2, priceAsIs: 159.95, priceToBe: 124.95, saving: 35, rebate: 21, models: ["S810STBK", "S810STBL", "S810STPK", "S811MNBG", "S811MNBK"] },
-                { month: "Mar", date: "3.25-4.7", product: "OpenRun Pro2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, rebate: 24, models: ["S820STBK", "S820STOR", "S821MNBK", "S821MNOR"] },
-                { month: "Mar", date: "3.25-4.7", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, rebate: 24, models: ["T511STBK", "T511STWT", "T511STPK"] },
-                { month: "Mar", date: "3.25-4.7", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, rebate: 24, models: ["S710STRD", "S710STGY"] },
-                { month: "Mar", date: "3.25-4.7", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, rebate: 24, models: ["S803MNBK", "S803MNBL", "S803STBK", "S803STBL", "S803STRD"] },
-                { month: "Mar", date: "3.25-4.7", product: "OpenDots ONE", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, rebate: 24, models: ["E310STBK", "E310STBG"] },
-                { month: "Mar", date: "3.25-4.7", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, rebate: 15, models: ["S661STBL", "S661STGY", "S661STPK", "S661STWT"] },
-                { month: "April", date: "4.29-5.10", product: "OpenRun Pro2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, rebate: 24, models: ["S820STBK", "S820STOR", "S821MNBK", "S821MNOR"] },
-                { month: "April", date: "4.29-5.10", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, rebate: 24, models: ["S803MNBK", "S803MNBL", "S803STBK", "S803STBL", "S803STRD"] },
-                { month: "April", date: "4.29-5.10", product: "OpenFit 2+", discount: 0.15, priceAsIs: 199.95, priceToBe: 169.95, saving: 30, rebate: 18, models: ["T921STBK", "T921STGY"] },
-                { month: "April", date: "4.29-5.10", product: "OpenDots ONE", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, rebate: 24, models: ["E310STBK", "E310STBG"] },
-                { month: "May", date: "5.18-5.25", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, rebate: 24, models: ["T511STBK", "T511STWT", "T511STPK"] },
-                { month: "May", date: "5.18-5.25", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, rebate: 15, models: ["S661STBL", "S661STGY", "S661STPK", "S661STWT"] }
+                { month: "Jan", date: "1.1-1.14", product: "OpenRun Pro", discount: 0.3, priceAsIs: 159.95, priceToBe: 109.95, saving: 50, models: ["S810STBK", "S810STBL", "S810STPK", "S811MNBG", "S811MNBK"] },
+                { month: "Jan", date: "1.1-1.14", product: "OpenSwim Pro", discount: 0.15, priceAsIs: 179.95, priceToBe: 149.95, saving: 30, models: ["S710STRD", "S710STGY"] },
+                { month: "Jan", date: "1.7-1.20", product: "OpenFit", discount: 0.15, priceAsIs: 159.95, priceToBe: 134.95, saving: 25, models: ["T910STBG", "T910STBK"] },
+                { month: "Jan", date: "1.7-1.20", product: "OpenFit2", discount: 0.15, priceAsIs: 179.95, priceToBe: 149.95, saving: 30, models: ["T920STBG", "T920STBK"] },
+                { month: "Feb", date: "1.26-2.3", product: "OpenMove", discount: 0, priceAsIs: 79.95, priceToBe: 49.95, saving: 30, models: ["S661STBL", "S661STGY", "S661STPK", "S661STWT"] },
+                { month: "Feb", date: "2.4-2.14", product: "OpenRun Pro2", discount: 0.15, priceAsIs: 179.95, priceToBe: 149.95, saving: 30, models: ["S820STBK", "S820STOR", "S821MNBK", "S821MNOR"] },
+                { month: "Feb", date: "2.4-2.14", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, models: ["T511STBK", "T511STWT", "T511STPK"] },
+                { month: "Feb", date: "2.4-2.14", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, models: ["S710STRD", "S710STGY"] },
+                { month: "Feb", date: "2.4-2.14", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, models: ["S803MNBK", "S803MNBL", "S803STBK", "S803STBL", "S803STRD"] },
+                { month: "Feb", date: "2.4-2.14", product: "OpenFit2", discount: 0.15, priceAsIs: 179.95, priceToBe: 149.95, saving: 30, models: ["T920STBG", "T920STBK"] },
+                { month: "Feb", date: "2.4-2.14", product: "OpenDots ONE", discount: 0.15, priceAsIs: 199.95, priceToBe: 169.95, saving: 30, models: ["E310STBK", "E310STBG"] },
+                { month: "Feb", date: "2.4-2.14", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, models: ["S661STBL", "S661STGY", "S661STPK", "S661STWT"] },
+                { month: "Mar", date: "3.4-3.17", product: "OpenRun Pro", discount: 0.2, priceAsIs: 159.95, priceToBe: 124.95, saving: 35, models: ["S810STBK", "S810STBL", "S810STPK", "S811MNBG", "S811MNBK"] },
+                { month: "Mar", date: "3.25-4.7", product: "OpenRun Pro2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, models: ["S820STBK", "S820STOR", "S821MNBK", "S821MNOR"] },
+                { month: "Mar", date: "3.25-4.7", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, models: ["T511STBK", "T511STWT", "T511STPK"] },
+                { month: "Mar", date: "3.25-4.7", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, models: ["S710STRD", "S710STGY"] },
+                { month: "Mar", date: "3.25-4.7", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, models: ["S803MNBK", "S803MNBL", "S803STBK", "S803STBL", "S803STRD"] },
+                { month: "Mar", date: "3.25-4.7", product: "OpenDots ONE", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, models: ["E310STBK", "E310STBG"] },
+                { month: "Mar", date: "3.25-4.7", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, models: ["S661STBL", "S661STGY", "S661STPK", "S661STWT"] },
+                { month: "April", date: "4.29-5.10", product: "OpenRun Pro2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, models: ["S820STBK", "S820STOR", "S821MNBK", "S821MNOR"] },
+                { month: "April", date: "4.29-5.10", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, models: ["S803MNBK", "S803MNBL", "S803STBK", "S803STBL", "S803STRD"] },
+                { month: "April", date: "4.29-5.10", product: "OpenFit 2+", discount: 0.15, priceAsIs: 199.95, priceToBe: 169.95, saving: 30, models: ["T921STBK", "T921STGY"] },
+                { month: "April", date: "4.29-5.10", product: "OpenDots ONE", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, models: ["E310STBK", "E310STBG"] },
+                { month: "May", date: "5.18-5.25", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, models: ["T511STBK", "T511STWT", "T511STPK"] },
+                { month: "May", date: "5.18-5.25", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, models: ["S661STBL", "S661STGY", "S661STPK", "S661STWT"] }
             ]
         }
     };
@@ -70,57 +70,57 @@
         nfm: {
             source: "20260617 Shokz Q3 Promotion Calendar-NFM_Updated.xlsx",
             rows: [
-                { month: "June", date: "6.23-6.26", product: "OpenRun Pro 2", discount: 0.3, priceAsIs: 179.95, priceToBe: 124.95, saving: 55, rebate: 30.69, models: ["S820-ST-BK", "S820-ST-OR", "S821-MN-BK", "S821-MN-OR"] },
-                { month: "June", date: "6.23-6.26", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, rebate: 22.32, models: ["T511-ST-BK", "T511-ST-PK", "T511-ST-WT"] },
-                { month: "June", date: "6.23-6.26", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 229.95, priceToBe: 179.95, saving: 50, rebate: 27.9, models: ["S710-ST-GY", "S710-ST-RD"] },
-                { month: "June", date: "6.23-6.26", product: "OpenFit 2+", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, rebate: 33.48, models: ["T921-ST-BK", "T921-ST-GY"] },
-                { month: "June", date: "6.23-6.26", product: "OpenComm 2025", discount: 0.2, priceAsIs: 159.95, priceToBe: 124.95, saving: 35, rebate: 19.53, models: ["C120-AN-BK"] },
-                { month: "June", date: "6.23-6.26", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, rebate: 22.32, models: ["S803-MN-BK", "S803-MN-BL", "S803-ST-BK", "S803-ST-BL", "S803-ST-RD"] },
-                { month: "June", date: "6.23-6.26", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, rebate: 13.95, models: ["S661-ST-BL", "S661-ST-PK"] },
-                { month: "June", date: "6.23-6.26", product: "OpenComm UC 2025", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, rebate: 22.32, models: ["C120UC"] },
-                { month: "June", date: "6.23-6.26", product: "OpenDots ONE", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, rebate: 33.48, models: ["E310-ST-BK", "E310-ST-GY", "E310-ST-PK"] },
-                { month: "June", date: "6.27-7.10", product: "OpenFit 2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, rebate: 22.32, models: ["T920-ST-BG", "T920-ST-BK"] },
-                { month: "July", date: "7.13-7.26", product: "OpenRun", discount: 0.25, priceAsIs: 129.95, priceToBe: 99.95, saving: 30, rebate: 16.74, models: ["S803-MN-BK", "S803-MN-BL", "S803-ST-BK", "S803-ST-BL", "S803-ST-RD"] }
+                { month: "June", date: "6.23-6.26", product: "OpenRun Pro 2", discount: 0.3, priceAsIs: 179.95, priceToBe: 124.95, saving: 55, models: ["S820-ST-BK", "S820-ST-OR", "S821-MN-BK", "S821-MN-OR"] },
+                { month: "June", date: "6.23-6.26", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, models: ["T511-ST-BK", "T511-ST-PK", "T511-ST-WT"] },
+                { month: "June", date: "6.23-6.26", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 229.95, priceToBe: 179.95, saving: 50, models: ["S710-ST-GY", "S710-ST-RD"] },
+                { month: "June", date: "6.23-6.26", product: "OpenFit 2+", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, models: ["T921-ST-BK", "T921-ST-GY"] },
+                { month: "June", date: "6.23-6.26", product: "OpenComm 2025", discount: 0.2, priceAsIs: 159.95, priceToBe: 124.95, saving: 35, models: ["C120-AN-BK"] },
+                { month: "June", date: "6.23-6.26", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, models: ["S803-MN-BK", "S803-MN-BL", "S803-ST-BK", "S803-ST-BL", "S803-ST-RD"] },
+                { month: "June", date: "6.23-6.26", product: "OpenMove", discount: 0.3, priceAsIs: 79.95, priceToBe: 54.95, saving: 25, models: ["S661-ST-BL", "S661-ST-PK"] },
+                { month: "June", date: "6.23-6.26", product: "OpenComm UC 2025", discount: 0.2, priceAsIs: 199.95, priceToBe: 159.95, saving: 40, models: ["C120UC"] },
+                { month: "June", date: "6.23-6.26", product: "OpenDots ONE", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, models: ["E310-ST-BK", "E310-ST-GY", "E310-ST-PK"] },
+                { month: "June", date: "6.27-7.10", product: "OpenFit 2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, models: ["T920-ST-BG", "T920-ST-BK"] },
+                { month: "July", date: "7.13-7.26", product: "OpenRun", discount: 0.25, priceAsIs: 129.95, priceToBe: 99.95, saving: 30, models: ["S803-MN-BK", "S803-MN-BL", "S803-ST-BK", "S803-ST-BL", "S803-ST-RD"] }
             ]
         },
         rcw: {
             source: "20260618 Shokz Q3 Promotion Calendar-RCW_updated.xlsx",
             rows: [
-                { month: "June", date: "6.23-6.26", product: "OpenRun Pro2", discount: 0.3, priceAsIs: 179.95, priceToBe: 124.95, saving: 55, rebate: 33, models: ["S820-ST-BK", "S820-ST-BL", "S820-ST-OR", "S821-MN-BK", "S821-MN-BL", "S821-MN-OR"] },
-                { month: "June", date: "6.23-6.26", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 229.95, priceToBe: 179.95, saving: 50, rebate: 30, models: ["S710-ST-GY", "S710-ST-WT", "S710-ST-RD"] },
-                { month: "June", date: "6.23-6.26", product: "OpenFit 2+", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, rebate: 36, models: ["T921-ST-BK", "T921-ST-GY"] },
-                { month: "June", date: "6.23-6.26", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, rebate: 24, models: ["S803-MN-BK", "S803-ST-RD", "S803-ST-BK", "S803-ST-BL", "S803-ST-GY"] },
-                { month: "June", date: "6.23-6.26", product: "OpenDots ONE", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, rebate: 36, models: ["E310-ST-BK", "E310-ST-GY", "E310-ST-PK"] },
-                { month: "June", date: "6.27-7.10", product: "OpenFit2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, rebate: 24, models: ["T920-ST-BG", "T920-ST-BK"] },
-                { month: "July", date: "7.13-7.26", product: "OpenRun", discount: 0.25, priceAsIs: 129.95, priceToBe: 99.95, saving: 30, rebate: 18, models: ["S803-MN-BK", "S803-ST-RD", "S803-ST-BK", "S803-ST-BL", "S803-ST-GY"] }
+                { month: "June", date: "6.23-6.26", product: "OpenRun Pro2", discount: 0.3, priceAsIs: 179.95, priceToBe: 124.95, saving: 55, models: ["S820-ST-BK", "S820-ST-BL", "S820-ST-OR", "S821-MN-BK", "S821-MN-BL", "S821-MN-OR"] },
+                { month: "June", date: "6.23-6.26", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 229.95, priceToBe: 179.95, saving: 50, models: ["S710-ST-GY", "S710-ST-WT", "S710-ST-RD"] },
+                { month: "June", date: "6.23-6.26", product: "OpenFit 2+", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, models: ["T921-ST-BK", "T921-ST-GY"] },
+                { month: "June", date: "6.23-6.26", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, models: ["S803-MN-BK", "S803-ST-RD", "S803-ST-BK", "S803-ST-BL", "S803-ST-GY"] },
+                { month: "June", date: "6.23-6.26", product: "OpenDots ONE", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, models: ["E310-ST-BK", "E310-ST-GY", "E310-ST-PK"] },
+                { month: "June", date: "6.27-7.10", product: "OpenFit2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, models: ["T920-ST-BG", "T920-ST-BK"] },
+                { month: "July", date: "7.13-7.26", product: "OpenRun", discount: 0.25, priceAsIs: 129.95, priceToBe: 99.95, saving: 30, models: ["S803-MN-BK", "S803-ST-RD", "S803-ST-BK", "S803-ST-BL", "S803-ST-GY"] }
             ]
         },
         abt: {
             source: "20260618 Shokz Q2 Promotion Calendar-Abt_updated.xlsx",
             rows: [
-                { month: "June", date: "6.23-6.26", product: "OpenRun Pro2", discount: 0.3, priceAsIs: 179.95, priceToBe: 124.95, saving: 55, rebate: 33, models: ["S820-ST-BK", "S820-ST-OR", "S821-MN-BK", "S821-MN-OR"] },
-                { month: "June", date: "6.23-6.26", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, rebate: 24, models: ["T511-ST-BK", "T511-ST-PK", "T511-ST-WT"] },
-                { month: "June", date: "6.23-6.26", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 229.95, priceToBe: 179.95, saving: 50, rebate: 30, models: ["S710-ST-GY", "S710-ST-RD"] },
-                { month: "June", date: "6.23-6.26", product: "OpenFit 2+", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, rebate: 36, models: ["T921-ST-BK", "T921-ST-GY"] },
-                { month: "June", date: "6.23-6.26", product: "OpenComm 2025", discount: 0.2, priceAsIs: 159.95, priceToBe: 124.95, saving: 35, rebate: 21, models: ["C120-AN-BK"] },
-                { month: "June", date: "6.23-6.26", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, rebate: 24, models: ["S803-MN-BK", "S803-ST-RD", "S803-ST-BK", "S803-ST-BL"] },
-                { month: "June", date: "6.23-6.26", product: "OpenDots ONE", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, rebate: 36, models: ["E310-ST-BK", "E310-ST-GY", "E310-ST-PK"] },
-                { month: "June", date: "6.27-7.10", product: "OpenFit2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, rebate: 24, models: ["T920-ST-BG", "T920-ST-BK"] },
-                { month: "July", date: "7.13-7.26", product: "OpenRun", discount: 0.25, priceAsIs: 129.95, priceToBe: 99.95, saving: 30, rebate: 18, models: ["S803-MN-BK", "S803-ST-RD", "S803-ST-BK", "S803-ST-BL"] }
+                { month: "June", date: "6.23-6.26", product: "OpenRun Pro2", discount: 0.3, priceAsIs: 179.95, priceToBe: 124.95, saving: 55, models: ["S820-ST-BK", "S820-ST-OR", "S821-MN-BK", "S821-MN-OR"] },
+                { month: "June", date: "6.23-6.26", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, models: ["T511-ST-BK", "T511-ST-PK", "T511-ST-WT"] },
+                { month: "June", date: "6.23-6.26", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 229.95, priceToBe: 179.95, saving: 50, models: ["S710-ST-GY", "S710-ST-RD"] },
+                { month: "June", date: "6.23-6.26", product: "OpenFit 2+", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, models: ["T921-ST-BK", "T921-ST-GY"] },
+                { month: "June", date: "6.23-6.26", product: "OpenComm 2025", discount: 0.2, priceAsIs: 159.95, priceToBe: 124.95, saving: 35, models: ["C120-AN-BK"] },
+                { month: "June", date: "6.23-6.26", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, models: ["S803-MN-BK", "S803-ST-RD", "S803-ST-BK", "S803-ST-BL"] },
+                { month: "June", date: "6.23-6.26", product: "OpenDots ONE", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, models: ["E310-ST-BK", "E310-ST-GY", "E310-ST-PK"] },
+                { month: "June", date: "6.27-7.10", product: "OpenFit2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, models: ["T920-ST-BG", "T920-ST-BK"] },
+                { month: "July", date: "7.13-7.26", product: "OpenRun", discount: 0.25, priceAsIs: 129.95, priceToBe: 99.95, saving: 30, models: ["S803-MN-BK", "S803-ST-RD", "S803-ST-BK", "S803-ST-BL"] }
             ]
         },
         bsm: {
             source: "20260618 Shokz Q2 Promotion Calendar-BSM_June_updated.xlsx",
             rows: [
-                { month: "June", date: "6.23-6.26", product: "OpenRun Pro2", discount: 0.3, priceAsIs: 179.95, priceToBe: 124.95, saving: 55, rebate: 33, models: ["S820STBK", "S820STOR", "S821MNBK", "S821MNOR"] },
-                { month: "June", date: "6.23-6.26", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 229.95, priceToBe: 179.95, saving: 50, rebate: 30, models: ["S710STRD", "S710STGY"] },
-                { month: "June", date: "6.23-6.26", product: "OpenFit 2+", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, rebate: 36, models: ["T921STBK", "T921STGY"] },
-                { month: "June", date: "6.23-6.26", product: "OpenComm 2025", discount: 0.2, priceAsIs: 159.95, priceToBe: 124.95, saving: 35, rebate: 21, models: ["C120ANBK"] },
-                { month: "June", date: "6.23-6.26", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, rebate: 24, models: ["S803MNBK", "S803MNBL", "S803STBK", "S803STRD", "S803STBL"] },
-                { month: "June", date: "6.23-6.26", product: "OpenDots ONE", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, rebate: 36, models: ["E310STBK", "E310STGY", "E310STPK"] },
-                { month: "June", date: "6.23-6.26", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, rebate: 24, models: ["T511-ST-BK", "T511-ST-PK"] },
-                { month: "June", date: "6.27-7.10", product: "OpenFit2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, rebate: 24, models: ["T920STBG", "T920STBK"] },
-                { month: "July", date: "7.13-7.26", product: "OpenRun", discount: 0.25, priceAsIs: 129.95, priceToBe: 99.95, saving: 30, rebate: 18, models: ["S803MNBK", "S803MNBL", "S803STBK", "S803STBL", "S803STRD"] }
+                { month: "June", date: "6.23-6.26", product: "OpenRun Pro2", discount: 0.3, priceAsIs: 179.95, priceToBe: 124.95, saving: 55, models: ["S820STBK", "S820STOR", "S821MNBK", "S821MNOR"] },
+                { month: "June", date: "6.23-6.26", product: "OpenSwim Pro", discount: 0.2, priceAsIs: 229.95, priceToBe: 179.95, saving: 50, models: ["S710STRD", "S710STGY"] },
+                { month: "June", date: "6.23-6.26", product: "OpenFit 2+", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, models: ["T921STBK", "T921STGY"] },
+                { month: "June", date: "6.23-6.26", product: "OpenComm 2025", discount: 0.2, priceAsIs: 159.95, priceToBe: 124.95, saving: 35, models: ["C120ANBK"] },
+                { month: "June", date: "6.23-6.26", product: "OpenRun", discount: 0.3, priceAsIs: 129.95, priceToBe: 89.95, saving: 40, models: ["S803MNBK", "S803MNBL", "S803STBK", "S803STRD", "S803STBL"] },
+                { month: "June", date: "6.23-6.26", product: "OpenDots ONE", discount: 0.3, priceAsIs: 199.95, priceToBe: 139.95, saving: 60, models: ["E310STBK", "E310STGY", "E310STPK"] },
+                { month: "June", date: "6.23-6.26", product: "OpenFit Air", discount: 0.3, priceAsIs: 119.95, priceToBe: 79.95, saving: 40, models: ["T511-ST-BK", "T511-ST-PK"] },
+                { month: "June", date: "6.27-7.10", product: "OpenFit2", discount: 0.2, priceAsIs: 179.95, priceToBe: 139.95, saving: 40, models: ["T920STBG", "T920STBK"] },
+                { month: "July", date: "7.13-7.26", product: "OpenRun", discount: 0.25, priceAsIs: 129.95, priceToBe: 99.95, saving: 30, models: ["S803MNBK", "S803MNBL", "S803STBK", "S803STBL", "S803STRD"] }
             ]
         }
     };
@@ -166,6 +166,12 @@
         return merged;
     }
 
+    const NFM_STORES = [
+        "NE: Omaha",
+        "KS: Kansas City",
+        "IA: Clive / Des Moines",
+        "TX: The Colony / Dallas-Fort Worth"
+    ];
     const CONFIG = {
         workbookId: WORKBOOK_ID,
         sheets: {
@@ -189,28 +195,19 @@
                 businessTags: ["SO订单", "RMA退货", "EDI: TBD", "其他支持"],
                 buyer: "—",
                 account: "—",
-                shipPrice2025: "—",
-                shipPrice2026: "—",
                 setup: "沿用当前流程，无额外新品 setup 备注",
                 popVisualSrc: "assets/natm-120cm-pop-example.jpg",
                 popVisualAlt: "NFM 120cm POP reference",
                 popVisualNote: "NFM 当前 POP 以这类 120cm 一体式陈列为主",
-                storeSummary: "4家主门店 / 3家在售",
-                storeRegions: [
-                    "NE: Omaha（暂未销售）",
-                    "KS: Kansas City（在售）",
-                    "IA: Clive / Des Moines（在售）",
-                    "TX: The Colony / Dallas-Fort Worth（在售）"
-                ],
-                storeNote: "单店单月效率按 3 家在售门店计算；Omaha 主店暂未销售，另有 Omaha 的 Mrs. B's Clearance & Outlet 不计入在售门店。"
+                storeSummary: NFM_STORES.length + " 家主门店",
+                storeRegions: NFM_STORES,
+                storeNote: "单店月均按以上 " + NFM_STORES.length + " 家主门店计算，不含 Omaha 的 Mrs. B's Clearance & Outlet。"
             },
             rcw: {
                 displayName: "RCW",
                 businessTags: ["其他支持"],
                 buyer: "—",
                 account: "—",
-                shipPrice2025: "—",
-                shipPrice2026: "—",
                 setup: "联系 rep 及 buyer",
                 storeSummary: "10家零售门店",
                 storeRegions: [
@@ -232,8 +229,6 @@
                 businessTags: ["SO订单", "RMA退货", "其他支持"],
                 buyer: "—",
                 account: "—",
-                shipPrice2025: "—",
-                shipPrice2026: "—",
                 setup: "给 buyer 发送 Roadmap 即可",
                 storeSummary: "1家单店 Showroom",
                 storeRegions: [
@@ -245,8 +240,6 @@
                 businessTags: ["SO订单", "RMA退货", "其他支持"],
                 buyer: "—",
                 account: "—",
-                shipPrice2025: "—",
-                shipPrice2026: "—",
                 setup: "给 buyer 发送 Roadmap 即可",
                 popVisualSrc: "assets/natm-120cm-pop-example.jpg",
                 popVisualAlt: "BSM 120cm POP reference",
@@ -337,7 +330,7 @@
             bsm: { qty: 3800, sales: 400000 }
         },
         storeCounts: {
-            nfm: 3,
+            nfm: NFM_STORES.length,
             rcw: 10,
             abt: 1,
             bsm: 11
@@ -345,7 +338,7 @@
         channelResearch: {
             nfm: {
                 profileTitle: "区域目的地大店，家庭整单购物心智强",
-                profileBody: "NFM 官方资料显示其以家具、家电、电子一站式大卖场运营；当前四家主门店中有三家在售，Omaha 主店暂未销售。在售门店拥有超大 showroom 与完整 electronics assortment；结合 PPT 里“大店流量高、停留时间长、耳机专区成熟”的结论，更适合做体验驱动成交。按近两年的月度表现看，NFM 的补货/下单节奏也是四个渠道里最健康的一条线，多数月份都有连续动作，更像按节奏滚动补货，而不是一次性猛补。",
+                profileBody: "NFM 官方资料显示其以家具、家电、电子一站式大卖场运营；在售门店拥有超大 showroom 与完整 electronics assortment；结合 PPT 里“大店流量高、停留时间长、耳机专区成熟”的结论，更适合做体验驱动成交。按近两年的月度表现看，NFM 的补货/下单节奏也是四个渠道里最健康的一条线，多数月份都有连续动作，更像按节奏滚动补货，而不是一次性猛补。",
                 persona: "以家庭决策型客群为主，包含搬家、装修、整屋升级以及会在同一次进店中顺带比较音频产品的中高客单消费者。",
                 opportunityTitle: "把试听体验和家庭升级场景绑定，放大高客单转化",
                 opportunityBody: "继续用 POP + 主销英雄 SKU 稳住露出，同时把 OpenDots 2、T921 这类新品放在“家居升级 / TV / 健身 / 户外”联动场景里做转化，争取从单纯陈列升级到体验成交。七八月还有一个 POP 快闪店机会，目前由 Kristen 策划、Raymond 辅助推进。",
@@ -1114,20 +1107,6 @@
         return String(rawSku || "").trim().toUpperCase();
     }
 
-    function priceTupleToObject(tuple) {
-        if (!Array.isArray(tuple) || !tuple.length) {
-            return { msrp: null, po: null, net: null };
-        }
-        const msrp = Number(tuple[0]);
-        const po = Number(tuple[1]);
-        const net = Number(tuple[2]);
-        return {
-            msrp: Number.isFinite(msrp) ? msrp : null,
-            po: Number.isFinite(po) ? po : null,
-            net: Number.isFinite(net) ? net : null
-        };
-    }
-
     function buildExactPriceCandidates(rawSku) {
         const key = normalizeProductKey(rawSku);
         if (!key) {
@@ -1142,24 +1121,21 @@
         return candidates;
     }
 
-    function lookupProductPrice(channelKey, row) {
-        const pricing = CHANNEL_PRODUCT_PRICING[channelKey] || {};
+    function lookupMsrp(channelKey, row) {
+        const pricing = CHANNEL_MSRP[channelKey] || {};
         const exactPricing = pricing.exact || {};
         const basePricing = pricing.base || {};
         const exactCandidates = row.level === "specific" ? buildExactPriceCandidates(row.sku) : [];
 
         for (let index = 0; index < exactCandidates.length; index += 1) {
-            if (exactPricing[exactCandidates[index]]) {
-                return priceTupleToObject(exactPricing[exactCandidates[index]]);
+            const price = exactPricing[exactCandidates[index]];
+            if (Number.isFinite(price)) {
+                return price;
             }
         }
 
         const baseKey = normalizeProductKey(row.baseSku || baseSku(row.sku));
-        if (basePricing[baseKey]) {
-            return priceTupleToObject(basePricing[baseKey]);
-        }
-
-        return { msrp: null, po: null, net: null };
+        return basePricing[baseKey] ?? null;
     }
 
     function formatProductPrice(value) {
@@ -2337,8 +2313,6 @@
                     "<th>SKU</th>",
                     "<th>记录层级</th>",
                     "<th>MSRP</th>",
-                    "<th>PO Price</th>",
-                    channel.key === "nfm" ? "<th>Net cost</th>" : "",
                     "<th>销量</th>",
                     "<th>销量占比</th>",
                     "<th>销售额</th>",
@@ -2356,7 +2330,7 @@
                         const isExpanded = row.level === "base" ? isMixBaseExpanded(channel.key, row.baseSku) : false;
                         const isHidden = row.level === "specific" && !isMixBaseExpanded(channel.key, row.baseSku);
                         const rowClass = row.level === "specific" ? "mix-detail-row" : "mix-base-row";
-                        const pricing = lookupProductPrice(channel.key, row);
+                        const msrp = lookupMsrp(channel.key, row);
                         const rowStoreMonthlyQty = storeMonthlyMetric(row.qty, channel.key, mixMonthCount);
                         const rowStoreMonthlySales = storeMonthlyMetric(row.sales, channel.key, mixMonthCount);
                         const skuCell = row.level === "specific"
@@ -2374,9 +2348,7 @@
                             "<td>" + (row.level === "base" ? renderRankIndex(row.rank) : "") + "</td>",
                             "<td>" + skuCell + "</td>",
                             "<td>" + renderMixLevelCell(row.level, isPopSku) + "</td>",
-                            "<td>" + formatProductPrice(pricing.msrp) + "</td>",
-                            "<td>" + formatProductPrice(pricing.po) + "</td>",
-                            channel.key === "nfm" ? "<td>" + formatProductPrice(pricing.net) + "</td>" : "",
+                            "<td>" + formatProductPrice(msrp) + "</td>",
                             "<td>" + formatNumber(row.qty) + "</td>",
                             "<td>" + qtyShare + "</td>",
                             "<td>" + formatCurrency(row.sales) + "</td>",
@@ -3313,7 +3285,7 @@
             if (dashboard) return renderBusinessDetailPanel(channel, profile, dashboard);
             return '<article class="panel"><h2>' + channel.label + '</h2>' + renderStoreFootprint(profile) +
                 '<p>Buyer ' + escapeHtml(profile.buyer) + '</p><p>Account ' + escapeHtml(profile.account) +
-                '</p><p>2026 出货价 ' + escapeHtml(profile.shipPrice2026) + '</p>' + renderPopVisual(profile) + '</article>';
+                '</p>' + renderPopVisual(profile) + '</article>';
         }).join("");
     }
 
@@ -3414,7 +3386,7 @@
                     rows.length ? [
                         "<div class=\"table-wrap\">",
                         "<table class=\"promo-calendar-table\">",
-                        "<thead><tr><th>月份</th><th>档期</th><th>产品</th><th>折扣</th><th>原价</th><th>活动价</th><th>Promo Saving</th><th>Rebate</th><th>涉及型号</th></tr></thead>",
+                        "<thead><tr><th>月份</th><th>档期</th><th>产品</th><th>折扣</th><th>原价</th><th>活动价</th><th>Promo Saving</th><th>涉及型号</th></tr></thead>",
                         "<tbody>",
                         rows.map(row => {
                             return [
@@ -3426,7 +3398,6 @@
                                 "<td>" + formatProductPrice(row.priceAsIs) + "</td>",
                                 "<td>" + formatProductPrice(row.priceToBe) + "</td>",
                                 "<td>" + formatProductPrice(row.saving) + "</td>",
-                                "<td>" + formatProductPrice(row.rebate) + "</td>",
                                 "<td class=\"promo-model-cell\">" + renderPromoModels(row.models) + "</td>",
                                 "</tr>"
                             ].join("");
@@ -3476,16 +3447,7 @@
             "<p class=\"profile-copy\"><strong>Setup：</strong>" + escapeHtml(profile.setup) + "</p>",
             "</div>",
             "</article>",
-            "<article class=\"profile-card\">",
-            "<div class=\"profile-block\">",
-            "<p class=\"profile-label\">出货价</p>",
-            "<div class=\"profile-price-grid\">",
-            "<div class=\"profile-price\"><p class=\"profile-price-label\">2025 出货价</p><p class=\"profile-price-value\">" + escapeHtml(profile.shipPrice2025) + "</p></div>",
-            "<div class=\"profile-price\"><p class=\"profile-price-label\">2026 出货价</p><p class=\"profile-price-value\">" + escapeHtml(profile.shipPrice2026) + "</p></div>",
-            "</div>",
-            "</div>",
-            "</article>",
-            "<article class=\"profile-card\">",
+            "<article class=\"profile-card business-detail-wide\">",
             "<div class=\"profile-block\">",
             "<p class=\"profile-label\">当前 POP 产品情况</p>",
             "<p class=\"profile-copy\"><strong>POP形式：</strong>" + escapeHtml(profile.popFormatLabel) + "</p>",
@@ -3717,7 +3679,7 @@
         }
         byId("summaryTitle").textContent = isStore ? "单店效率" : (isYear ? "渠道年度对比" : "渠道达成进度");
         byId("summaryNote").textContent = isStore
-            ? "按所选期间累计值 ÷ 在售门店数 ÷ 累计自然月数计算。NFM 按 3 家在售门店计算。"
+            ? "按所选期间累计值 ÷ 在售门店数 ÷ 累计自然月数计算。NFM 按 " + CONFIG.storeCounts.nfm + " 家主门店计算。"
             : isYear ? "目标同比以 2025 全年为基数，累计同比以 2025 同期为基数。"
                 : "点击渠道名称切换分析范围。2025 同比对比 2024 同期，2026 同比对比 2025 同期，均从 1 月累计至所选月份。达成率按全年目标计算。";
     }

@@ -5,13 +5,15 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const code = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+const window = {};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "pricing-data.js"), "utf8"), { window });
 const api = vm.runInNewContext(code.split("    function initNavigation()")[0] + `
     return { CONFIG, state, buildPeriodDashboards, normalizeRecord, calculateGrowth, channelProgress,
         csvUrlForSheet, parseLedger, returnView, buildReturnBreakdown, getTarget, storeMonthlyMetric, promoInMonth,
-        currentProfile, normalizeRequestPlan, formatProductPrice, parsePromoCsv, coversPeriod,
+        currentProfile, normalizeRequestPlan, formatProductPrice, lookupMsrp, parsePromoCsv, coversPeriod,
         normalizePopPlan, popMatchesChannel, pendingApprovalNotes };
 })();`, {
-    window: {}, document: { getElementById() {}, querySelector() {} },
+    window, document: { getElementById() {}, querySelector() {} },
     // Simple unquoted fixtures exercise header handling without a network dependency.
     Papa: { parse(csv, options) {
         assert.equal(options.header, true);
@@ -206,9 +208,36 @@ test("common cutoff excludes future sales, compares the same months and preserve
     assert.equal(api.buildPeriodDashboards(sources, "2026-08").all.yearlyTotals[2026].sales, 3840);
     assert.equal(api.calculateGrowth(2640, 2000), 0.32);
     assert.equal(api.calculateGrowth(10, 0), null);
-    assert.equal(api.storeMonthlyMetric(42, "nfm", 7), 2);
+    assert.equal(api.storeMonthlyMetric(42, "nfm", 7), 1.5);
     assert.equal(api.getTarget("all").qty, 13100);
     assert.equal(api.getTarget("all").sales, 1160000);
+});
+
+test("NFM uses four main stores for channel and SKU monthly averages", () => {
+    const profile = api.CONFIG.channelProfiles.nfm;
+    assert.equal(api.CONFIG.storeCounts.nfm, 4);
+    assert.equal(profile.storeRegions.length, 4);
+    assert.ok(profile.storeRegions.includes("NE: Omaha"));
+    assert.match(profile.storeSummary, /4 家主门店/);
+    assert.equal(api.storeMonthlyMetric(96, "nfm", 12), 2);
+    assert.equal(api.storeMonthlyMetric(12000, "nfm", 12), 250);
+});
+
+test("published price data has only MSRP and archived offers have only retail fields", () => {
+    for (const { key } of api.CONFIG.channels) {
+        const { exact, base } = window.CHANNEL_MSRP[key];
+        for (const [level, entries] of [["specific", exact], ["base", base]]) {
+            assert.ok(Object.keys(entries).length);
+            for (const [sku, price] of Object.entries(entries)) {
+                assert.ok(Number.isFinite(price));
+                assert.equal(api.lookupMsrp(key, { level, sku }), price);
+            }
+        }
+        for (const offer of api.CONFIG.promoCalendars[key].rows) {
+            assert.deepEqual(Object.keys(offer).sort(),
+                ["date", "discount", "models", "month", "priceAsIs", "priceToBe", "product", "saving"]);
+        }
+    }
 });
 
 test("target progress compares the same months across all three years for either metric", () => {
